@@ -56,8 +56,8 @@ def person(out, x, z, yaw, t, mood, look, action="talk", talking=False, lt=0.0, 
     if action in ("walk", "run"):
         sp, amp = (13, 1.0) if action == "run" else (7.5, .55)
         for k in (-1, 1):
-            leg[k] = amp * k * s(ph * sp)
-            arm[k] = [-amp * k * s(ph * sp), .1 if action == "walk" else .2]
+            leg[k] = amp * k * s(look.get("gait", ph * sp))
+            arm[k] = [-amp * k * s(look.get("gait", ph * sp)), .1 if action == "walk" else .2]
         y = abs(s(ph * sp)) * (.14 if action == "run" else .06)
         lean = .25 if action == "run" else .06
     elif action == "wave":
@@ -95,7 +95,7 @@ def person(out, x, z, yaw, t, mood, look, action="talk", talking=False, lt=0.0, 
         if action in ("walk", "run"):
             sp, amp = (13, 1.0) if action == "run" else (7.5, .55)
             for k in (-1, 1):
-                knee[k] = .1 + 1.3 * amp * max(0, k * math.cos(ph * sp))
+                knee[k] = .1 + 1.3 * amp * max(0, k * math.cos(look.get("gait", ph * sp)))
                 elbow[k] = (1.2 if action == "run" else .45) + .3 * max(0, -k * s(ph * sp - .7))
         elif action == "jump":
             for k in (-1, 1):
@@ -210,6 +210,12 @@ def person(out, x, z, yaw, t, mood, look, action="talk", talking=False, lt=0.0, 
             wrist.box((0, .72, 0), (.36, .52, .36), "8a572e", r=.13)         # club head
             wrist.box((0, .56, 0), (.39, .08, .39), "4a2c14", r=.03)
             wrist.box((0, 0, .1), (.32, .2, .14), look["skin"], r=.06)       # fingers round it
+    lid = look.get("lid", 0)              # 0 open, .5 sleepy
+    if lid > 0 and not blink:
+        for k in (-1, 1):
+            hd.box((k * .185, .43 + .14 * (1 - lid), .42), (.28, .28 * lid, .05), look["skin"], r=.02)
+    if look.get("hold") and bend:
+        look["hold"](forearm[1].joint((0, -.44, .01)))
     mouth = abs(s(ph * 15)) * abs(s(ph * 6.1)) if talking else 0
     if MOUTH is not None and talking:
         mouth = MOUTH

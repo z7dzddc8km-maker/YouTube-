@@ -51,6 +51,7 @@ Every video gets 4 researchers, 4 validators and 2 error hunters. Research and f
 finished scripts in `scripts/`, voice samples in `assets/voices/`.
 
 - The animated 2-minute Grug film: `film.py`, run by **Actions → Grug film → Run workflow**
+- Video 2 (New Year's resolutions): `newyear.py`, script and posting pack in `scripts/grug-new-year.md`
 - The owner wants it lively and very animated, with a human-sounding story and voice.
 
 ## Video flow
