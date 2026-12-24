@@ -96,10 +96,29 @@ def lush(o):
             n.box((x + k * .16, y, -3), (.36, .06, .08), "2b1c33", r=.03, roll=k * .45)
 
 
-def shoot(w, h, eye, target, fov, extra=False):
+def portrait_extras(o):
+    """Leaves, flowers and birds that sit close around Grug in the round profile photo."""
+    n, rnd = world.Node(o), random.Random(8)
+    greens = ["3f8f3a", "55a83f", "6fbb45", "2f7a3c"]
+    for side in (-1, 1):
+        for _ in range(22):
+            x, y = side * rnd.uniform(1.05, 2.3), rnd.uniform(.5, 1.95)
+            d = rnd.uniform(.35, .7)
+            n.ball((x, y, rnd.uniform(-2.2, -1.3)), (d, d * .8, d), rnd.choice(greens))
+        for x, y, c in ((.95, 1.75, "ff5d73"), (1.25, 1.45, "ffd23f"), (1.05, 1.2, "c46bff")):
+            n.ball((side * x, y, -.9), (.13, .13, .08), c)
+            n.ball((side * x, y, -.85), (.05, .05, .03), "fff4c8")
+    for x, y in ((-1.05, 3.05), (-.75, 3.3), (1.0, 3.2)):
+        for k in (-1, 1):
+            n.box((x + k * .07, y, -2), (.17, .03, .04), "2b1c33", r=.015, roll=k * .45)
+
+
+def shoot(w, h, eye, target, fov, extra=False, portrait=False):
     o = scenery()
     if extra:
         lush(o)
+    if portrait:
+        portrait_extras(o)
     world.person(o, 0, 0, 0, T, "happy", world.CAVEMAN, "wave")
     sky_top, sky_low = world.rgb("3b2a78"), world.rgb("ff9a5c")
     cam = (*eye, *target, math.radians(fov), *sky_top, *sky_low, .36, .006, .55)
@@ -127,4 +146,4 @@ subprocess.run(["gcc", "-O3", "-march=native", "-ffast-math", "-fopenmp", "rende
 banner = shoot(2560, 1440, (-1.45, 2.05, 11.5), (-1.45, 1.9, 0), 34, extra=True)
 words(banner, [("ANCIENT BRAIN", 112, "white"), ("MODERN LIFE", 112, "#ffd23f")], 900, 610)
 banner.save(os.path.join(ROOT, "docs", "brand", "banner.png"))
-shoot(800, 800, (.45, 2.35, 4.2), (0, 2.12, 0), 27).save(os.path.join(ROOT, "docs", "brand", "profile.png"))
+shoot(800, 800, (.45, 2.35, 4.2), (0, 2.12, 0), 27, extra=True, portrait=True).save(os.path.join(ROOT, "docs", "brand", "profile.png"))
