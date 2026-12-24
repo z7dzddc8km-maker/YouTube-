@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story Video Maker</title>
+<style>
+body{margin:0;background:#0d1030;color:#fff;font:16px/1.45 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:18px}
+h1{font-size:24px;margin:6px 0 14px}
+label{display:block;margin:16px 0 6px;font-weight:700}
+textarea,select,input{width:100%;box-sizing:border-box;background:#1b2052;color:#fff;border:1px solid #444b96;border-radius:10px;padding:12px;font:inherit}
+textarea{min-height:230px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button{font:inherit;color:#fff;background:#2b3274;border:0;border-radius:9px;padding:9px 12px}
+#go{width:100%;background:#ffd818;color:#111;font-weight:800;font-size:19px;padding:15px;margin-top:20px}
+#go:disabled{opacity:.5}
+small{color:#b9bde8}
+a{color:#7fd4ff}
+.run{background:#1b2052;border-radius:10px;padding:12px;margin-top:8px}
+details{margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Story Video Maker</h1>
+
+<details id="setup">
+<summary><b>Setup (once)</b></summary>
+<p>This page needs a GitHub token so it can start your video.</p>
+<ol>
+<li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">new token</a>.</li>
+<li>Repository access: <b>Only select repositories</b> → <b>YouTube-</b>.</li>
+<li>Permissions: add <b>Actions</b>, set to <b>Read and write</b>.</li>
+<li>Generate it, copy it, paste it below.</li>
+</ol>
+<input id="token" type="password" placeholder="Paste token here" autocomplete="off">
+<p><small>It is saved only in this browser. Never send it to anyone, including in a chat.</small></p>
+</details>
+
+<label for="idea">Need a story? Type an idea</label>
+<input id="idea" placeholder="e.g. a boy finds a door that shows tomorrow">
+<div class="tags"><button id="copy">Copy AI prompt</button></div>
+<small>Paste the prompt into Claude, then paste the story it writes below.</small>
+
+<label for="story">Your story (one sentence per line)</label>
+<textarea id="story" placeholder="Everyone in my town has one rule.&#10;Never open the gold door."></textarea>
+<small>Tags are optional. Tap one to add it to the line you are typing.</small>
+<div class="tags" id="tags"></div>
+
+<label for="voice">Voice</label>
+<select id="voice">
+<option value="en-US-AndrewNeural">Andrew (male, warm)</option>
+<option value="en-US-BrianNeural">Brian (male, casual)</option>
+<option value="en-US-ChristopherNeural">Christopher (male, deep)</option>
+<option value="en-US-GuyNeural">Guy (male, newsreader)</option>
+<option value="en-US-AvaNeural">Ava (female, bright)</option>
+<option value="en-US-AriaNeural">Aria (female, expressive)</option>
+</select>
+<label for="energy">Energy</label>
+<select id="energy"><option value="lively">Lively</option><option value="hype">Hype</option><option value="calm">Calm</option></select>
+
+<button id="go">Make my video</button>
+<p id="msg" role="status"></p>
+<div id="runs"></div>
+</main>
+<script>
+const API="https://api.github.com/repos/z7dzddc8km-maker/YouTube-/actions";
+const $=id=>document.getElementById(id);
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const load=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}};
+for(const k of ["token","story","voice","energy"]){
+  if(load(k))$(k).value=load(k);
+  $(k).addEventListener("input",()=>save(k,$(k).value.trim()===""?"":$(k).value));
+}
+if(!$("token").value)$("setup").open=true;
+
+for(const t of ["street","night","doors","bedroom","forest","wide","close","happy","scared","angry","walk","run","wave","point","think","jump","monster"]){
+  const b=document.createElement("button");b.textContent=t;
+  b.onclick=()=>{
+    const a=$("story"),v=a.value,start=v.lastIndexOf("\n",a.selectionStart-1)+1;
+    let end=v.indexOf("\n",start);if(end<0)end=v.length;
+    const line=v.slice(start,end),m=line.match(/^\[(.*?)\]\s*(.*)$/);
+    const next=m?`[${m[1]} ${t}] ${m[2]}`:`[${t}] ${line}`;
+    a.value=v.slice(0,start)+next+v.slice(end);
+    a.focus();a.selectionStart=a.selectionEnd=start+next.length;save("story",a.value);
+  };
+  $("tags").appendChild(b);
+}
+
+$("copy").onclick=async()=>{
+  const p=`Write an original short story for a narrated vertical video about: ${$("idea").value||"a surprising mystery"}.
+Rules: 12 to 20 lines, one short sentence per line, first person, a strong hook in line 1 and a twist at the end.
+You may start a line with tags in square brackets: street night doors bedroom forest, wide mid close, happy scared angry, talk walk run wave point think jump, monster.
+Reply with only the story lines.`;
+  try{await navigator.clipboard.writeText(p);$("msg").textContent="Prompt copied."}
+  catch(e){$("story").value=p;$("msg").textContent="Copy the prompt from the story box."}
+};
+
+function call(path,opts={}){
+  const h={Accept:"application/vnd.github+json"};
+  if($("token").value.trim())h.Authorization="Bearer "+$("token").value.trim();
+  return fetch(API+path,{...opts,headers:h,cache:"no-store"});
+}
+async function runs(){
+  try{
+    const r=await call("/workflows/video.yml/runs?per_page=4");if(!r.ok)return;
+    const d=await r.json();$("runs").replaceChildren(...d.workflow_runs.map(x=>{
+      const div=document.createElement("div");div.className="run";
+      const state=x.status!=="completed"?"⏳ Making…":x.conclusion==="success"?"✅ Ready":"❌ Failed";
+      div.textContent=`${state} #${x.run_number} · ${new Date(x.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} · `;
+      const a=document.createElement("a");a.href=x.html_url;a.target="_blank";
+      a.textContent=x.conclusion==="success"?"Download":"Open";div.appendChild(a);return div;
+    }));
+  }catch(e){}
+}
+$("go").onclick=async()=>{
+  const story=$("story").value.trim();
+  if(!$("token").value.trim()){$("setup").open=true;$("msg").textContent="Add your token in Setup first.";return}
+  if(!story){$("msg").textContent="Write a story first.";return}
+  $("go").disabled=true;$("msg").textContent="Starting…";
+  try{
+    const r=await call("/workflows/video.yml/dispatches",{method:"POST",body:JSON.stringify({ref:"main",inputs:{story,voice:$("voice").value,energy:$("energy").value}})});
+    $("msg").textContent=r.ok?"Started. It takes a few minutes.":r.status===401?"GitHub rejected the token. Make a new one.":r.status===403||r.status===404?"The token needs Actions: Read and write on YouTube-.":"GitHub error "+r.status;
+    if(r.ok)setTimeout(runs,4000);
+  }catch(e){$("msg").textContent="No connection. Try again."}
+  $("go").disabled=false;
+};
+runs();setInterval(runs,30000);
+</script>
+</body>
+</html>

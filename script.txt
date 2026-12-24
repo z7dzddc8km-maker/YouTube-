@@ -1,13 +1,12 @@
-# One line = one shot. Tags: street night bedroom forest | wide mid close | happy scared angry | monster
-[street wide happy] Everyone in my town has one rule.
-[close] Never look behind you after dark.
-[mid] I always thought it was just a silly story.
-[night scared wide] Then one night, I heard footsteps.
-[close] They stopped every time I stopped.
-[bedroom mid] I ran home and locked my door.
-[close] But someone knocked on my window.
-[forest wide] So I followed the sound into the woods.
-[monster] And there it was. Waiting for me.
+# One line = one shot. Tags are optional.
+[doors wide] Everyone in my town gets to open one door.
+[mid wave] Hi, I'm Kai, and today is my turn.
+[doors close think] I thought the gold one was the best.
+[doors mid point] But an old man told me to look at the wooden one.
+[night close scared] Suddenly, every light went out.
+[walk] So I walked home in the dark.
+[bedroom mid scared] Then something knocked on my window!
+[forest wide run] I ran straight into the woods.
+[monster] And there it was, waiting for me.
 [close scared] It already knew my name.
-[street mid happy] Now I never break the rule.
-[close angry monster] Because today, it is standing behind you.
+[doors wide happy jump] Because the wooden door was never locked from my side!

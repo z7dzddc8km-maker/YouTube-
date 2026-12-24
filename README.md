@@ -1,8 +1,6 @@
 # YouTube-
 ## How to use
 
-1. Write your story in `script.txt`, one shot per line (tags are explained at the top of the file).
-2. Open **Actions → Make video → Run workflow** (it also runs daily at about 09:07 SA time).
-3. Open the finished run and download **video** at the bottom.
+Open the web page (GitHub Pages, from the `docs` folder), write your story and tap **Make my video**.
 
-**Change the voice:** download **voice-samples**, pick one, and put its name in `voice.txt`.
+Or: edit `script.txt`, then **Actions → Make video → Run workflow**.
