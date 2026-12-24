@@ -12,6 +12,10 @@ The caveman is the main character of every video. He is `CAVEMAN` in `world.py`,
 
 Heads-up: DreamWorks' *The Croods* also has a caveman called Grug, so the channel is named Ancient Brain, Modern Life rather than after him.
 
+## Second main character
+**Dave** is the modern-day bloke (`GUY` in `film.py`: blue shirt, dark hair). Grug does the ancient version,
+Dave does the modern one, and they make the same mistake.
+
 ## Look (keep this quality)
 - Blocky 3D narrated story videos, rendered by `render.c`; sets and characters in `world.py`
 - Vertical 1080x1920, 24 fps, soft glow, big one-word captions in Poppins Bold
@@ -23,6 +27,8 @@ Heads-up: DreamWorks' *The Croods* also has a caveman called Grug, so the channe
 - Shapes: clean, chunky block-avatar style (Roblox is a reference for shapes only; the characters are our own).
   Big simple blocks with rounded edges, block hands, no fabric grain, no clusters of small balls for hair.
 - The club is always gripped in a hand (`world.py`); for a hit, set `swing=(arm angle, club angle)`.
+
+- Mouths: a character's mouth moves only for words that character says. It stays closed while the narrator talks.
 
 ## Assets
 | Asset | File |

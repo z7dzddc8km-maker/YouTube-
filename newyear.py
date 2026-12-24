@@ -47,8 +47,14 @@ def clock(o, x, y, z, t, ringing):
     n = Node(o, (x + j, y, z))
     n.box((0, 0, 0), (.85, .6, .35), "e8425a", r=.16)
     n.box((0, 0, .19), (.65, .4, .03), "101828", r=.04)
-    for k in (-.2, -.07, .11, .24):
-        n.box((k, 0, .22), (.07, .24, .02), "7dffb0", r=.01, glow=1.15)
+    def seg(x0, code):                                   # seven-segment digit
+        where = dict(a=(0, .12, .09, .025), g=(0, 0, .09, .025), d=(0, -.12, .09, .025), f=(-.05, .06, .025, .1),
+                     b=(.05, .06, .025, .1), e=(-.05, -.06, .025, .1), c=(.05, -.06, .025, .1))
+        for c in code:
+            dx, dy, w, h = where[c]
+            n.box((x0 + dx, dy, .22), (w, h, .02), "7dffb0", r=.005, glow=1.15)
+    seg(-.2, "afgedc"); seg(.03, "abcdef"); seg(.19, "abcdef")
+    for dy in (-.05, .05): n.box((-.085, dy, .22), (.03, .03, .02), "7dffb0", r=.005, glow=1.15)
     for k in (-1, 1): n.ball((k * .3, .42, 0), (.26, .26, .2), "ffd23f", glow=1.05 if ringing else 0)
 
 def dumbbell(hand):
@@ -57,10 +63,12 @@ def dumbbell(hand):
     n.box((0, 0, .12), (.62, .09, .09), "c8ccd8", r=.03)
     for k in (-1, 1): n.box((k * .32, 0, .12), (.16, .34, .34), "23252e", r=.08)
 
-def bars(o, k, x0=.5):
-    for i, (h, col) in enumerate(((.8, "58d8ff"), (1.4, "4ad66d"), (2.2, "ffd23f"))):
-        hh = max(.05, h * ease(k * 2 - i * .35))
-        Node(o).box((x0 + i * .55, hh / 2, .2), (.42, hh, .42), col, r=.07, glow=1.05)
+def arrows(o, k, x0=.6):
+    for x in (x0, x0 + 1.0):
+        y = .3 + 1.2 * ease(k)
+        n = Node(o, (x, y, .2))
+        n.box((0, 0, 0), (.24, .8, .2), "4ad66d", r=.06, glow=1.08)
+        for side in (-1, 1): n.box((side * .18, .34, 0), (.22, .52, .2), "4ad66d", r=.06, glow=1.08, roll=side * .75)
 
 def mark(o, x, y, t, col="ffd23f"):                      # big question mark
     y += .12 * S(t * 4)
@@ -104,7 +112,8 @@ def spring(o, t, lt, p, talk):
         s = (1 - ease(p * 1.3)) * (.7 + (i % 3) * .3)
         if s > .05: Node(o).ball(((i * 1.9) % 8 - 4, .06, (i * 1.1) % 5 - 2.5), (s, s * .3, s), "f4f8ff")
     bush(o, 2.2, -1, False)
-    man(o, GRUG, -.3, 0, t, lt, .2, "jump" if p > .65 else "point", "happy", talk)
+    man(o, GRUG, -.3, 0, t, lt, .2, "jump" if p > .65 else "point", "happy", talk) if p <= .65 else \
+        man(o, GRUG, -.3, 0, t, lt * (1 - .65 / p), .2, "jump", "happy", talk)
     if p > .65: bits(o, lt % 1.5, 0, 3.4, 0, ["ffd818", "ff7ab0", "4ad66d"])
     return meadow(), (lerp(1.2, -.6, p), 2.8, 9.0), (0, 1.6, 0)
 
@@ -115,11 +124,11 @@ def vow(o, t, lt, p, talk):
 
 def research(o, t, lt, p, talk):
     man(o, dict(GUY, hold=dumbbell), -1.1, .3, t, lt, .35, "talk", "happy", talk)
-    bars(o, p * 1.4, .25)
+    arrows(o, p * 2)
     return world.bedroom(), (lerp(-.7, .7, p), 2.6, lerp(8.8, 7.8, p)), (0, 1.5, 0)
 
 def catch(o, t, lt, p, talk):
-    bars(o, 1.0, .25)
+    arrows(o, 1.0)
     mark(o, .8, 3.2, t, "ff5a5a")
     man(o, GUY, -1.1, .3, t, lt, .5, "think", "happy", talk)
     return world.bedroom(), (lerp(.8, -.5, p), 2.7, lerp(8.6, 7.6, p)), (0, 1.9, 0)
@@ -170,12 +179,13 @@ def blew_it(o, t, lt, p, talk):
     return world.forest(), (lerp(-.8, .2, p), 2.4, lerp(7.4, 6.4, p)), (0, 1.6, 0)
 
 def crowd(o, t, lt, p, talk):
-    for i in range(6):
-        x, z = -2.2 + (i % 3) * 2.2, -1.6 * (i // 3)
-        up = i in (0, 2, 4, 5) and p > .35
-        man(o, dict(GUY, shirt=("2f7fe0", "f2862a", "7b2fe0", "4ad66d", "e8425a", "ffd23f")[i]), x, z, t,
-            lt + i * .13, -.12 * x, "wave" if up else "talk", "happy", talk and i == 1, seed=i * 3)
-    return meadow(), (lerp(-1.4, 1.4, p), 3.4, 11.5), (0, 1.4, -.6)
+    cols = ("1fb5a8", "f2862a", "7b2fe0", "4ad66d", "e8425a", "ffd23f")
+    for i in range(9):
+        x, z = -2.1 + (i % 3) * 2.1, -1.7 * (i // 3)
+        up = i in (0, 2, 4, 6, 8) and p > .35
+        man(o, dict(GUY, shirt=cols[i % 6], hair=("7a4522", "c9963c", "2b2b30")[i % 3]), x, z, t, lt + i * .13, -.12 * x, "wave" if up else "talk", "happy",
+            False, seed=i * 3)
+    return meadow(), (lerp(-1.4, 1.4, p), 4.6, 12.5), (0, 1.3, -1.4)
 
 def plan(o, t, lt, p, talk):
     x, gait = walk(-2.4, .2, min(p / .85, 1))
@@ -192,11 +202,11 @@ def small(o, t, lt, p, talk):
     return meadow(), (lerp(.9, -.5, p), 2.5, lerp(8.4, 6.8, p)), (.2, 1.6, 0)
 
 def start_stop(o, t, lt, p, talk):
-    for x, h, col in ((.7, 2.36, "4ad66d"), (1.9, 1.88, "ff5a5a")):   # 59% and 47%, to scale
+    for x, h, col in ((.45, 2.36, "4ad66d"), (1.45, 1.88, "ff5a5a")):   # 59% and 47%, to scale
         hh = h * ease(p * 2)
         Node(o).box((x, hh / 2 + .02, .1), (.7, hh + .04, .7), col, r=.1, glow=1.05)
-    man(o, GRUG, -1.1, .3, t, lt, .4, "point", "happy", talk)
-    return meadow(), (lerp(-.6, .6, p), 2.7, lerp(8.8, 7.8, p)), (.2, 1.6, 0)
+    man(o, GRUG, -.8, .3, t, lt, .4, "point", "happy", talk)
+    return meadow(), (lerp(-.4, .4, p), 2.7, lerp(9.6, 8.8, p)), (.2, 1.6, 0)
 
 def proud(o, t, lt, p, talk):
     x, gait = walk(-2.2, 1.2, p)
@@ -224,22 +234,22 @@ def feast(grin):
         table(o, .9, .6)
         for i in range(5):
             Node(o).ball((.55 + i * .18, 1.05 + (i % 2) * .14, .6), (.36, .3, .36), "f4d9a0")
-        man(o, GRUG, -.8, .2, t, lt, .6, ("jump" if lt % 1 < .55 else "wave") if grin else "point", "happy", talk)
+        man(o, GRUG, -.8, .2, t, lt % 1.1 if grin else lt, .6, "jump" if grin else "point", "happy", talk)
         if grin: bits(o, lt, .9, 1.4, .7, ["ffd818", "ff7ab0", "58d8ff"])
         return meadow(), (lerp(.6, -.4, p), 2.6, lerp(8.6, 7, p)), (0, 1.6, 0)
     return f
 
 film.SHOTS = [
- (alarm, "It's January second. Your alarm screams. Six a.m. Gym day."),
- (yesterday, "Yesterday you were a brand new person."),
- (snooze, "Today... you're hitting snooze."),
- (meet, "What happened? Picture Grug."),
+ (alarm, "It's January second. Dave's alarm screams. Six a.m. Gym day."),
+ (yesterday, "Yesterday, Dave was a brand new man."),
+ (snooze, "Today... he's hitting snooze."),
+ (meet, "What happened to Dave? Ask Grug."),
  (spring, "Grug wakes up. Snow's gone. No calendar on the cave wall, so Grug calls it: new year!"),
  (vow, "\"New Grug,\" he says. \"New Grug run to big mountain every sunrise!\""),
  (research, "And that fresh start push is real. Researchers found diet searches and gym visits jump after dates like New Year's."),
  (catch, "But here's the catch. That study measured people starting. Not people sticking with it."),
  (day(1, "run"), "Day one, Grug sprints."),
- (day(2, "walk"), "Day two, he jogs."),
+ (day(2, "run"), "Day two, he jogs."),
  (day(3, "walk"), "Day three... it's raining."),
  (far_near, "The mountain's reward is far away. The warm fur is right here."),
  (value, "And we tend to value a reward less the longer we have to wait for it."),
@@ -247,7 +257,7 @@ film.SHOTS = [
  (blew_it, "And Grug thinks, \"Well. Grug blew it.\" Big sigh."),
  (crowd, "But one bad day isn't the end of the story. In a Swedish study, over half of those who answered said they were still succeeding a year later."),
  (plan, "So Grug changes the plan. Not \"stop being lazy.\" Just \"after breakfast, walk to the big rock.\""),
- (small, "Keep it small. Keep it clear. And if you can, make it something to do, not something to quit."),
+ (small, "Try it small. Keep it simple. And if you can, make it something to do, not something to quit."),
  (start_stop, "And in that study, people starting something said they did a bit better than people trying to stop something."),
  (proud, "Day ten. Day twenty. Grug's still walking. Kind of proud, actually."),
  (days, "How long till it's automatic? One study found it typically took about sixty-six days, but it ranged from eighteen to two hundred and fifty-four."),
@@ -256,9 +266,19 @@ film.SHOTS = [
  (feast(True), "He hasn't missed once."),
 ]
 
+SPEAKS = (vow, bed)      # shots where a character says the quoted words; everything else is the narrator
+
+def own_line(i, t, marks):
+    fn, text = film.SHOTS[i]
+    if fn not in SPEAKS: return False
+    flags = [n % 2 == 1 for n, part in enumerate(text.split('"')) for _ in part.split()]
+    return any(q and a <= t <= b + .04 for q, (a, b, _) in zip(flags, marks))
+
 _frame = film.frame_bytes
 def frame_bytes(i, k, frames, marks, t0, level=None):
     CUR["t"] = t0 + k / FPS
+    if not own_line(i, k / FPS, marks): level = 0.0
+    elif level is None: level = .6 if (k // 3) % 2 else .2
     return _frame(i, k, frames, marks, t0, level)
 film.frame_bytes = frame_bytes
 film.WIDE = tuple(f for f, _ in film.SHOTS)              # gentle zooms only, so nobody leaves the frame
@@ -291,10 +311,14 @@ def mix(data):
             if mel[k % 16]: add(music, t, note(mel[k % 16]), .15)
             if k % 4 == 0: add(music, t, note(131 if k % 8 == 0 else 98, .5), .28)
         t += .27; k += 1
-    for i in range(8):                                    # alarm beeps
-        add(fx, .05 + i * .18, note(1320, .12), .25)
-    for i in range(70): add(fx, starts[10] + i * .03, hiss(.06, 60), .07)    # rain
-    for shot in (3, 4, 16, 23):
+    for i in range(int((starts[1] - .1) / .18)):         # alarm beeps for the whole first shot
+        add(fx, .05 + i * .18, note(1320, .12), .25 if i < 8 else .09)
+    for i in range(int((starts[3] - starts[2]) * .5 / .18)):
+        add(fx, starts[2] + i * .18, note(1320, .12), .09)
+    for i in range(int((starts[11] - starts[10]) / .03)): add(fx, starts[10] + i * .03, hiss(.06, 60), .07)    # rain
+    ny = starts[4] + data[4][1][-2][0]                    # chime on "new year!"
+    for i, f in enumerate((523, 659, 784, 1047)): add(fx, ny + i * .09, note(f, .5), .2)
+    for shot in (3, 16, 23):
         for i, f in enumerate((523, 659, 784, 1047)): add(fx, starts[shot] + i * .09, note(f, .5), .2)
     for shot in range(1, len(fns)):                       # soft whoosh on each new scene
         a = x(.16); add(fx, starts[shot] - .08, g.standard_normal(len(a)) * np.sin(np.pi * a / .16), .045)
@@ -309,6 +333,8 @@ if __name__ == "__main__":
     subprocess.run("gcc -O3 -march=native -ffast-math -fopenmp render.c -o render -lm", shell=True, check=True)
     os.makedirs("build/ny", exist_ok=True)
     data = film.voices()
+    frames, marks, audio = data[-1]                       # room after the last word, so the fade spares it
+    data[-1] = (frames + 36, marks, np.concatenate([audio, np.zeros(36 * SR // FPS, np.float32)]))
     starts = np.cumsum([0] + [d[0] for d in data])
     print("seconds", starts[-1] / FPS, flush=True)
     ray = film.tracer()
