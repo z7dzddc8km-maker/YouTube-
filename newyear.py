@@ -63,8 +63,8 @@ def dumbbell(hand):
     n.box((0, 0, .12), (.62, .09, .09), "c8ccd8", r=.03)
     for k in (-1, 1): n.box((k * .32, 0, .12), (.16, .34, .34), "23252e", r=.08)
 
-def arrows(o, k, x0=.6):
-    for x in (x0, x0 + 1.0):
+def arrows(o, k, x0=.35):
+    for x in (x0, x0 + .75):
         y = .3 + 1.2 * ease(k)
         n = Node(o, (x, y, .2))
         n.box((0, 0, 0), (.24, .8, .2), "4ad66d", r=.06, glow=1.08)
@@ -76,19 +76,20 @@ def mark(o, x, y, t, col="ffd23f"):                      # big question mark
         Node(o).box((x + dx, y + dy, .3), (.24, .24, .24), col, r=.07, glow=1.1)
 
 def pages(o, x, y, z, lt):                               # calendar pages flying off
-    Node(o).box((x, y, z), (1.2, 1.3, .12), "f4f2ff", r=.05)
+    Node(o).box((x, y, z), (1.2, 1.3, .12), "d8d4e8", r=.05)
+    Node(o).box((x, y * .35, z - .1), (.14, y * .7, .14), "7a4526", r=.05)
     Node(o).box((x, y + .55, z + .08), (1.2, .28, .06), "e8425a", r=.02)
     for i in range(5):
         q = (lt * .9 + i / 5) % 1
-        Node(o).box((x + q * 1.9, y - .1 + S(q * 3) * .8, z + .2), (.7 * (1 - q) + .15, .75 * (1 - q) + .15, .03),
-                    "ffffff", r=.01, roll=q * 4 + i, glow=1.02)
+        Node(o).box((x + q * 1.9, y - .1 + S(q * 3) * .8, z + .2), (.4 * (1 - q) + .1, .45 * (1 - q) + .1, .03),
+                    "cfcbe0", r=.01, roll=q * 4 + i)
 
 # ---------- shots ----------
 CUR = {"t": 0.0}
 
 def alarm(o, t, lt, p, talk):
     table(o, 1.15, .5); clock(o, 1.15, 1.25, .5, t, True)
-    man(o, dict(GUY, lid=0 if lt > .5 else .7), -.6, 0, t, lt, .35, "jump", "scared", talk)
+    man(o, dict(GUY, lid=0 if lt > .5 else .7), -.6, 0, t, lt, .35, "wave", "happy", talk)
     return world.bedroom(), (lerp(.8, .2, p), 2.6, lerp(8.6, 7, p)), (.2, 1.8, 0)
 
 def yesterday(o, t, lt, p, talk):
@@ -103,7 +104,7 @@ def snooze(o, t, lt, p, talk):
 
 def meet(o, t, lt, p, talk):
     man(o, GRUG, 0, 0, t, lt, .15, "wave", "happy", talk)
-    mark(o, -1.7, 2.6, t)
+    mark(o, -1.3, 2.6, t)
     bits(o, lt, 0, 3.2, 0, ["ffd818", "ff5a5a", "58d8ff"], power=.7)
     return meadow(), (lerp(-1.4, .5, ease(p)), 2.4, lerp(9, 6.6, ease(p))), (0, 1.9, 0)
 
@@ -119,7 +120,7 @@ def spring(o, t, lt, p, talk):
 
 def vow(o, t, lt, p, talk):
     mountain(o, 3.5, -10)
-    man(o, GRUG, -.9, .3, t, lt, .5 if p < .5 else 2.3, "talk" if p < .5 else "point", "happy", talk)
+    man(o, GRUG, -.9, .3, t, lt, .4, "talk" if p < .5 else "point", "happy", talk)
     return meadow(), (lerp(-2.2, -1.2, p), 2.4, lerp(8.2, 9.6, p)), (.3, 2.2, -1)
 
 def research(o, t, lt, p, talk):
@@ -136,21 +137,22 @@ def catch(o, t, lt, p, talk):
 def day(n, speed):
     def f(o, t, lt, p, talk):
         amp = 1.0 if speed == "run" else .55
-        x, gait = walk(-3.0, 3.0 if n == 1 else (1.2 if n == 2 else -1.4), p, amp)
+        x, gait = walk(-1.8, 1.8 if n == 1 else (1.0 if n == 2 else -.4), p, amp)
         mountain(o, 6, -13)
-        for i in range(n): Node(o).box((-.45 * (n - 1) + .9 * i, 4.6, 0), (.22, .9, .22), "ffd23f", r=.06, glow=1.15)
+        for i in range(n): Node(o).box((-.45 * (n - 1) + .9 * i, 4.6, 0), (.22, .9, .22), "e63e00", r=.06)
+        for i in range(n): Node(o).box((-.45 * (n - 1) + .9 * i, 4.6, -.14), (.4, 1.08, .08), "23252e", r=.04)
         man(o, dict(GRUG, gait=gait), x, .4, t, lt, math.pi / 2, speed, "happy" if n < 3 else "angry", talk)
         if n == 3: rain(o, t)
         scene = meadow()
-        if n == 3: scene = (scene[0], rgb("2c3550"), rgb("7b86a0"), .3, .014, .6)
-        return scene, (x * .4, 3.0, 10.5), (x * .4, 2.2, 0)
+        if n == 3: scene = (scene[0], rgb("66728c"), rgb("a2adc2"), .3, .014, .6)
+        return scene, (x * .7, 3.0, 11.0), (x * .7, 2.2, 0)
     return f
 
 def far_near(o, t, lt, p, talk):
     mountain(o, 4, -12)
     bits(o, lt % 1.6, 3.6, 8.2, -12, ["ffd818", "ff7ab0"], 20)
-    fur(o, 1.3, .8)
-    man(o, GRUG, -.7, .3, t, lt, 2.4 if p < .5 else .7, "point", "happy", talk)
+    fur(o, 1.0, .8)
+    man(o, GRUG, -.7, .3, t, lt, 1.2 if p < .5 else .5, "point", "happy", talk)
     return meadow(), (lerp(-1.6, -.4, p), 2.8, lerp(10, 8, ease((p - .5) / .3))), (.4, 1.7, -.5)
 
 def fur(o, x, z):
@@ -160,43 +162,52 @@ def fur(o, x, z):
         n.ball((x + dx, .25, z + dz), (.26, .05, .2), "5a3418")
 
 def value(o, t, lt, p, talk):
-    table(o, -1.7, -.2); table(o, 2.6, -6)
+    table(o, -1.7, -.2); table(o, 2.4, -4)
     for i in range(7):
-        for x, z in ((-1.7, -.2), (2.6, -6)):
+        for x, z in ((-1.7, -.2), (2.4, -4)):
             Node(o).ball((x + (i % 3 - 1) * .24, 1.05 + (i // 3) * .2, z), (.24, .24, .24), "ff2d63", glow=.95)
-    man(o, GRUG, .2, .4, t, lt, -.9 if p > .5 else .4, "think" if p < .5 else "point", "happy", talk)
+    man(o, GRUG, -.2, .4, t, lt, -.9 if p > .5 else .4, "think" if p < .5 else "point", "happy", talk)
     return meadow(), (lerp(.8, -.8, p), 3.0, 9.6), (0, 1.5, -1)
+
+def lie(o, first, x, z, k=1.0):
+    R = world.rot(roll=math.pi / 2 * k); P = np.array((x, .9, z))
+    for b in o[first:]:
+        b[0:3] = P + R @ (np.array(b[0:3]) - P) + np.array((.8 * k, -.3 * k, 0))
+        b[6:15] = (R @ np.array(b[6:15]).reshape(3, 3)).flatten()
 
 def bed(o, t, lt, p, talk):
     fur(o, 0, .2)
-    man(o, dict(GRUG, lid=.6, noclub=True), 0, .2, t, lt, .25, "talk", "happy", talk, y=-.55)
-    camp_fire(o, 1.7, .5, t)
+    n0 = len(o)
+    man(o, dict(GRUG, lid=.6, noclub=True), 0, .2, t, lt, 0, "talk", "happy", talk)
+    lie(o, n0, 0, .2, ease(p * 4))
+    camp_fire(o, 2.3, -.6, t)
     return world.forest(), (lerp(1.2, .2, p), 2.5, lerp(8.8, 7, p)), (0, 1.5, 0)
 
 def blew_it(o, t, lt, p, talk):
-    camp_fire(o, 1.5, .4, t)
-    man(o, dict(GRUG, lid=.45, noclub=True), -.3, 0, t, lt, .3, "think", "angry", talk, y=-.3 * ease(p * 2 - 1))
+    camp_fire(o, 1.3, -.4, t)
+    fur(o, -1.6, .2)
+    man(o, dict(GRUG, lid=.45, noclub=True), -.3, 0, t, lt, .3, "think", "angry", talk)
     return world.forest(), (lerp(-.8, .2, p), 2.4, lerp(7.4, 6.4, p)), (0, 1.6, 0)
 
 def crowd(o, t, lt, p, talk):
     cols = ("1fb5a8", "f2862a", "7b2fe0", "4ad66d", "e8425a", "ffd23f")
     for i in range(9):
-        x, z = -2.1 + (i % 3) * 2.1, -1.7 * (i // 3)
+        x, z = (-2.4 + i * 1.2, -2.6) if i < 5 else (-1.8 + (i - 5) * 1.2, 0)
         up = i in (0, 2, 4, 6, 8) and p > .35
         man(o, dict(GUY, shirt=cols[i % 6], hair=("7a4522", "c9963c", "2b2b30")[i % 3]), x, z, t, lt + i * .13, -.12 * x, "wave" if up else "talk", "happy",
             False, seed=i * 3)
-    return meadow(), (lerp(-1.4, 1.4, p), 4.6, 12.5), (0, 1.3, -1.4)
+    return meadow(), (lerp(-.6, .6, p), 6.0, 12.5), (0, 1.0, -1.8)
 
 def plan(o, t, lt, p, talk):
     x, gait = walk(-2.4, .2, min(p / .85, 1))
-    rock(o, 1.9, -.3)
+    rock(o, 1.5, -.3)
     table(o, -2.4, -1)
     Node(o).ball((-2.4, 1.1, -1), (.5, .34, .5), "f4d9a0")
     man(o, dict(GRUG, gait=gait), x, .4, t, lt, math.pi / 2 if p < .85 else .3, "walk" if p < .85 else "point", "happy", talk)
     return meadow(), (-.2, 3.0, 10.0), (-.1, 1.5, 0)
 
 def small(o, t, lt, p, talk):
-    rock(o, 1.3, -.2)
+    rock(o, 1.0, -.2)
     man(o, GRUG, -.8, .4, t, lt, .7, "point" if p > .5 else "talk", "happy", talk)
     bits(o, lt % 1.4, 1.3, 1.7, .4, ["ffd818", "4ad66d"], 16, power=.6)
     return meadow(), (lerp(.9, -.5, p), 2.5, lerp(8.4, 6.8, p)), (.2, 1.6, 0)
@@ -209,7 +220,7 @@ def start_stop(o, t, lt, p, talk):
     return meadow(), (lerp(-.4, .4, p), 2.7, lerp(9.6, 8.8, p)), (.2, 1.6, 0)
 
 def proud(o, t, lt, p, talk):
-    x, gait = walk(-2.2, 1.2, p)
+    x, gait = walk(-1.6, 1.2, p)
     rock(o, 3.2, -1)
     for i in range(3): bush(o, -3 + i * 2.4, -3, i < 1 + int(p * 3))
     man(o, dict(GRUG, gait=gait), x, .4, t, lt, math.pi / 2, "walk", "happy", talk)
@@ -234,7 +245,7 @@ def feast(grin):
         table(o, .9, .6)
         for i in range(5):
             Node(o).ball((.55 + i * .18, 1.05 + (i % 2) * .14, .6), (.36, .3, .36), "f4d9a0")
-        man(o, GRUG, -.8, .2, t, lt % 1.1 if grin else lt, .6, "jump" if grin else "point", "happy", talk)
+        man(o, GRUG, -.8, .2, t, lt % 1.1 if grin else lt, .6, "wave" if grin else "point", "happy", talk)
         if grin: bits(o, lt, .9, 1.4, .7, ["ffd818", "ff7ab0", "58d8ff"])
         return meadow(), (lerp(.6, -.4, p), 2.6, lerp(8.6, 7, p)), (0, 1.6, 0)
     return f
@@ -281,6 +292,7 @@ def frame_bytes(i, k, frames, marks, t0, level=None):
     elif level is None: level = .6 if (k // 3) % 2 else .2
     return _frame(i, k, frames, marks, t0, level)
 film.frame_bytes = frame_bytes
+film.CUTS = ((1.2, 0.0, 0.0), (1.08, .15, .1), (1.28, -.14, 0.0), (1.12, -.16, .05))   # wider, nothing cut off
 film.WIDE = tuple(f for f, _ in film.SHOTS)              # gentle zooms only, so nobody leaves the frame
 
 def mix(data):
