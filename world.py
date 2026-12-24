@@ -42,6 +42,9 @@ CAVEMAN = dict(shirt="c8865a", pants="e39a35", skin="c8865a", hair="3a2416", sho
 FRIEND = dict(shirt="f2862a", pants="3b62b5", skin="f1c49a", hair="7a4522", shoes="eeeeee")
 
 
+MOUTH = None      # 0..1 from the narrator's loudness; None = automatic
+
+
 def person(out, x, z, yaw, t, mood, look, action="talk", talking=False, lt=0.0, seed=0):
     s = math.sin
     ph = t + seed * 1.7
@@ -85,21 +88,51 @@ def person(out, x, z, yaw, t, mood, look, action="talk", talking=False, lt=0.0, 
     if mood == "angry" and talking:
         lean = .14
 
+    bend = look.get("bend", False)       # knees and elbows
+    knee = {-1: .05, 1: .05}
+    elbow = {-1: .3, 1: .3}
+    if bend:
+        if action in ("walk", "run"):
+            sp, amp = (13, 1.0) if action == "run" else (7.5, .55)
+            for k in (-1, 1):
+                knee[k] = .1 + 1.3 * amp * max(0, k * math.cos(ph * sp))
+                elbow[k] = (1.2 if action == "run" else .45) + .3 * max(0, -k * s(ph * sp - .7))
+        elif action == "jump":
+            for k in (-1, 1):
+                knee[k] = 1.1 * max(0, 1 - lt / .18) + .8 * hop
+                elbow[k] = .5
+        elif action in ("think", "wave", "talk"):
+            for k in (-1, 1):
+                elbow[k] = .35 + (.55 + .4 * s(ph * 5 + k) if talking or action != "talk" else 0)
+    forearm = None
     cave = look.get("cave", False)
     first = len(out)
     root = Node(out, (x, y + hop + .012 * s(ph * 2.4), z), rot(yaw))
     shake = .012 * s(ph * 47) if mood == "scared" else 0
     for k in (-1, 1):
         hip = root.joint((k * .2, .86, 0), pitch=-leg[k])
-        hip.box((0, -.3, 0), (.37, .62, .38), look["pants"], r=.06, pat=3)
-        hip.box((0, -.72, .02), (.37, .26, .42), look["shoes"], r=.09)
+        if bend:
+            hip.box((0, -.21, 0), (.37, .48, .38), look["pants"], r=.1, pat=3)
+            kn = hip.joint((0, -.43, 0), pitch=knee[k])
+            kn.box((0, -.15, 0), (.34, .38, .35), look["pants"], r=.1, pat=3)
+            kn.box((0, -.29, .02), (.37, .26, .42), look["shoes"], r=.09)
+        else:
+            hip.box((0, -.3, 0), (.37, .62, .38), look["pants"], r=.06, pat=3)
+            hip.box((0, -.72, .02), (.37, .26, .42), look["shoes"], r=.09)
     body = root.joint((shake, .86, 0), pitch=lean, yaw=twist)
     body.box((0, .48, 0), (.86, .94, .46), look["shirt"], r=.09, pat=3)
     body.box((0, .93, .2), (.3, .07, .1), look["skin"], r=.03)
     for k in (-1, 1):
         sh = body.joint((k * .58, .82, 0), pitch=-arm[k][0], roll=k * arm[k][1])
-        sh.box((0, -.2, 0), (.3, .52, .34), look["shirt"], r=.09, pat=3)
-        sh.box((0, -.62, 0), (.28, .38, .31), look["skin"], r=.09)
+        if bend:
+            sh.box((0, -.17, 0), (.3, .46, .34), look["shirt"], r=.1, pat=3)
+            el = sh.joint((0, -.4, 0), pitch=-elbow[k])
+            el.box((0, -.21, 0), (.28, .42, .31), look["skin"], r=.1)
+            if k == -1:
+                forearm = el
+        else:
+            sh.box((0, -.2, 0), (.3, .52, .34), look["shirt"], r=.09, pat=3)
+            sh.box((0, -.62, 0), (.28, .38, .31), look["skin"], r=.09)
 
     if cave:   # fur tunic over one shoulder, belt and spots
         fur, spot = look["pants"], "5a3418"
@@ -140,10 +173,15 @@ def person(out, x, z, yaw, t, mood, look, action="talk", talking=False, lt=0.0, 
         for k in (-1, 1):
             hd.ball((k * .36, .16, .28), (.17, .5, .22), hair, roll=-k * .12)
         hd.ball((0, .325, .42), (.17, .13, .12), "b8724a")
-        hand = body.joint((-.58, .82, 0), pitch=-arm[-1][0], roll=-arm[-1][1])
-        hand.box((-.06, -.48, .24), (.15, .6, .15), "7a4a25", r=.07, roll=.42)
-        hand.ball((-.29, .02, .24), (.38, .78, .38), "7a4a25", roll=.42)
+        if not look.get("noclub"):
+            hand, up = body.joint((-.58, .82, 0), pitch=-arm[-1][0], roll=-arm[-1][1]), 0.0
+            if bend:
+                hand, up = forearm, .4
+            hand.box((-.06, -.48 + up, .24), (.15, .6, .15), "7a4a25", r=.07, roll=.42)
+            hand.ball((-.29, .02 + up, .24), (.38, .78, .38), "7a4a25", roll=.42)
     mouth = abs(s(ph * 15)) * abs(s(ph * 6.1)) if talking else 0
+    if MOUTH is not None and talking:
+        mouth = MOUTH
     if mood == "scared":
         hd.ball((0, .17, .355), (.19, .2 + .08 * mouth, .04), "3d0f12", glow=.9)
     elif talking and mouth > .12:

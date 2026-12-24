@@ -1,0 +1,21 @@
+name: Grug film
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: pip install "edge-tts>=7.2" pillow numpy opencv-python-headless imageio-ffmpeg
+      - name: Make film
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          python3 film.py full
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grug-film
+          path: grug.mp4

@@ -143,6 +143,7 @@ def glow(frame):
 
 
 _words = {}
+CAPTION_Y = .66
 
 
 def caption(frame, word, age):
@@ -166,7 +167,7 @@ def caption(frame, word, age):
     h, w = im.shape[:2]
     w, h = min(w, W), min(h, H // 4)
     im = im[:h, :w]
-    x, y = (W - w) // 2, int(H * .66) - h // 2
+    x, y = (W - w) // 2, int(H * CAPTION_Y) - h // 2
     a = im[..., 3:4].astype(np.uint16)
     frame[y:y + h, x:x + w] = ((im[..., :3] * a + frame[y:y + h, x:x + w] * (255 - a)) // 255).astype(np.uint8)
 

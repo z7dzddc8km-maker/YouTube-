@@ -41,6 +41,13 @@ Heads-up: DreamWorks' *The Croods* also has a caveman called Grug, so the channe
     wide mid close, happy scared angry, talk walk run wave point think jump.
     Reply with only the story lines.
 
+## Start here for every new video
+Read `prompts/production.md` and `prompts/story.md`. Research and fact-checks live in `research/`,
+finished scripts in `scripts/`, voice samples in `assets/voices/`.
+
+- The animated 2-minute Grug film: `film.py`, run by **Actions → Grug film → Run workflow**
+- The owner wants it lively and very animated, with a human-sounding story and voice.
+
 ## Video flow
 Hook, the modern habit, the ancient reason for it, back to today, twist.
 
