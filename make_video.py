@@ -164,14 +164,23 @@ async def speak(text, path):
             f.setnchannels(1); f.setsampwidth(2); f.setframerate(24000); f.writeframes(b"\0\0" * n)
         return [(i * .36, (i + 1) * .36, w) for i, w in enumerate(words)]
     import edge_tts
-    marks, mp3 = [], path + ".mp3"
-    with open(mp3, "wb") as f:
-        async for c in edge_tts.Communicate(text, VOICE, rate="+10%", boundary="WordBoundary").stream():
-            if c["type"] == "audio":
-                f.write(c["data"])
-            elif c["type"] == "WordBoundary":
-                start = c["offset"] / 1e7
-                marks.append((start, start + c["duration"] / 1e7, c["text"]))
+    mp3 = path + ".mp3"
+    for attempt in range(6):          # the free voice service sometimes drops a request
+        marks = []
+        try:
+            with open(mp3, "wb") as f:
+                async for c in edge_tts.Communicate(text, VOICE, rate="+10%", boundary="WordBoundary").stream():
+                    if c["type"] == "audio":
+                        f.write(c["data"])
+                    elif c["type"] == "WordBoundary":
+                        start = c["offset"] / 1e7
+                        marks.append((start, start + c["duration"] / 1e7, c["text"]))
+            break
+        except Exception as e:
+            if attempt == 5:
+                raise
+            print(f"voice failed ({type(e).__name__}), trying again", flush=True)
+            await asyncio.sleep(5 * (attempt + 1))
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", mp3, "-ar", "24000", "-ac", "1", path], check=True)
     if not marks:
         sys.exit("the voice service sent no word timings")
