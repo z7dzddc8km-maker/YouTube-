@@ -1,9 +1,29 @@
 # How to make each video
-1. **Research** (4 passes): the science, the history or anthropology, short-video craft and platform rules, the code.
-2. **Fact-check** (4 passes): different checkers open the sources; soften or cut what they do not support.
-3. **Script**: use `story.md`. Every episode needs its own plot and ending (YouTube's inauthentic-content rule).
-4. **Animate**: something new on screen every 1.5 to 2 seconds; knees and elbows; squash on jumps;
-   punch-in cuts; particles; nothing stands completely still; characters walk head first.
-5. **Look**: 1080x1920, BRAND.md colours, one-word captions.
-6. **Sound**: edge-tts Andrew, relaxed pace, not a robot voice. Original music and effects only, under the voice.
-7. **Check**: test pictures first (`python3 film.py stills --test`), then watch and listen to the whole video.
+The team and their exact prompts are in `agents.md`: 4 researchers, 4 validators, 2 error hunters.
+
+1. **Research** (4 in parallel).
+2. **Draft the script** with `story.md`. Every episode needs its own plot and ending.
+3. **Validate** (4 in parallel), then soften or cut what the sources do not support.
+4. **Animate**: copy the shape of `film.py` (one scene function per story beat, a SHOTS list).
+5. **Test pictures**: `python3 film.py stills --test`, and look at them.
+6. **Render**: Actions → Grug film → Run workflow.
+7. **Error hunt** (2 in parallel); fix and render again if needed.
+8. **Post** with the pack in `posting.md`.
+
+## What made video 1 work (keep it)
+| Part | Setting | Where |
+|---|---|---|
+| Picture | 1080x1920, 24 fps, ray-traced rounded blocks, soft glow | `render.c`, `make_video.py` |
+| Characters | knees and elbows (`bend`), mouth follows the voice | `world.py` |
+| Cuts | new framing about every 1.6 s with a small punch-in and hand-held drift | `film.py` `camera` |
+| Life | squash and stretch, breathing, dust, fireflies, confetti, camp fire | `film.py` |
+| Tiger | built head first and turned to the way it travels | `film.py` `tiger` |
+| Voice | edge-tts en-US-AndrewNeural, rate +5%, pitch +2 Hz | `film.py` |
+| Captions | one word at a time, Poppins Bold, three quarters down | `make_video.py` |
+| Music | original drum beat plus a light melody, dips under the voice; own sound effects | `film.py` `mix` |
+
+## Lessons from the owner's feedback
+- No flat polygon style, disappearing ground or blur.
+- No robot voice.
+- Stories must sound like a person telling them, not a list of facts.
+- More movement than feels necessary: still or slow shots read as dead.

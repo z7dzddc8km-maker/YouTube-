@@ -42,7 +42,8 @@ Heads-up: DreamWorks' *The Croods* also has a caveman called Grug, so the channe
     Reply with only the story lines.
 
 ## Start here for every new video
-Read `prompts/production.md` and `prompts/story.md`. Research and fact-checks live in `research/`,
+Read `prompts/production.md`, `prompts/agents.md`, `prompts/story.md` and `prompts/posting.md`.
+Every video gets 4 researchers, 4 validators and 2 error hunters. Research and fact-checks live in `research/`,
 finished scripts in `scripts/`, voice samples in `assets/voices/`.
 
 - The animated 2-minute Grug film: `film.py`, run by **Actions → Grug film → Run workflow**
