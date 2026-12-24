@@ -209,7 +209,7 @@ def up_tree(o, t, lt, p, talk):
     for dx, dy, d in ((-1.2, 4.4, 1.7), (1.2, 4.5, 1.8), (0, 5.2, 2.0)):
         n.ball((dx, dy, -1.0), (d, d * .9, d), "3fae4a")
     man(o, dict(GRUG, noclub=True), 0, .2, t, lt, 0, "wave" if p > .5 else "talk", "scared", talk, y=2.4)
-    n.box((1.5, .12, 1.9), (.9, .18, .18), "7a4a25", r=.07); n.ball((2.0, .16, 1.9), (.55, .34, .34), "7a4a25")
+    n.box((1.5, .13, 1.9), (.9, .13, .13), "7a4a25", r=.05); n.box((2.1, .19, 1.9), (.52, .36, .36), "8a572e", r=.13)
     tiger(o, .7 * S(t * 1.5), 1.6, t, math.pi / 2 if math.cos(t * 1.5) > 0 else -math.pi / 2, .5)
     return meadow(), (lerp(1.6, -1.0, p), 3.0, 11.5), (0, 2.4, 0)
 
@@ -296,18 +296,17 @@ def grug_visits(o, t, lt, p, talk):
 
 def windup(o, t, lt, p, talk):
     table(o, .7, .8); phone(o, .7, .99, .8, t, flat=True)
-    man(o, dict(GRUG, noclub=True), -.55, .6, t, lt, .7, "wave", "angry", talk)
-    n = Node(o, (.25, 3.2 + .12 * S(t * 20), .8))
-    n.box((0, 0, 0), (.22, 1.1, .22), "6a4128", r=.1, roll=.5)
-    n.ball((-.3, .62, 0), (.75, .85, .75), "8a5a32")
+    k = ease(p / .7)                      # slow lift, with a tremble at the top
+    pose = (lerp(.6, 2.7, k) + .05 * S(t * 30) * k, lerp(.45, -.7, k))
+    man(o, dict(GRUG, swing=pose), -.6, .65, t, lt, .95, "talk", "angry", talk)
     return world.bedroom(), (lerp(1.2, .2, p), 2.6, lerp(9, 6.8, p)), (0, 2.0, 0)
 
 def smash(o, t, lt, p, talk):
     table(o, .7, .8)
-    man(o, dict(GRUG, noclub=True), -.55, .6, t, lt, .7, "point", "happy" if lt > 1 else "angry", talk)
-    n = Node(o, (.7, 1.25, .9))
-    n.box((-.3, .2, 0), (.22, 1.0, .22), "6a4128", r=.1, roll=1.0)
-    n.ball((.12, -.05, 0), (.75, .7, .75), "8a5a32")
+    k = ease(lt / .1)                     # fast drop, then a little bounce
+    bounce = .25 * math.exp(-6 * lt) * abs(S(lt * 18))
+    man(o, dict(GRUG, swing=(lerp(2.7, .95, k) + bounce, lerp(-.7, 1.75, k))), -.6, .65, t, lt, .95, "talk",
+        "happy" if lt > 1 else "angry", talk)
     bits(o, lt, .7, 1.1, .9, ["58d8ff", "c8ccd8", "3a3c48"], 46)
     sh = max(0, .5 - lt) * .5
     return world.bedroom(), (sh * S(t * 60), 2.8 + sh * S(t * 47), 8.6), (0, 1.6, 0)

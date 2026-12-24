@@ -20,6 +20,10 @@ Heads-up: DreamWorks' *The Croods* also has a caveman called Grug, so the channe
 - Caveman finish: one solid shade per part, smooth edges, no fabric texture
 - Title colours: white and #ffd23f with a black outline
 
+- Shapes: clean, chunky block-avatar style (Roblox is a reference for shapes only; the characters are our own).
+  Big simple blocks with rounded edges, block hands, no fabric grain, no clusters of small balls for hair.
+- The club is always gripped in a hand (`world.py`); for a hit, set `swing=(arm angle, club angle)`.
+
 ## Assets
 | Asset | File |
 |---|---|

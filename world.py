@@ -38,7 +38,7 @@ class Node:
 
 HERO = dict(shirt="7b2fe0", pants="8d94a3", skin="b9784e", hair="1c1410", shoes="8a3b22")
 # the channel's main character (see BRAND.md). One solid shade per part: no cloth grain.
-CAVEMAN = dict(shirt="c8865a", pants="e39a35", skin="c8865a", hair="3a2416", shoes="c8865a", cave=True)
+CAVEMAN = dict(shirt="c8865a", pants="e39a35", skin="c8865a", hair="3a2416", shoes="c8865a", cave=True, bend=True)
 FRIEND = dict(shirt="f2862a", pants="3b62b5", skin="f1c49a", hair="7a4522", shoes="eeeeee")
 
 
@@ -104,34 +104,53 @@ def person(out, x, z, yaw, t, mood, look, action="talk", talking=False, lt=0.0, 
         elif action in ("think", "wave", "talk"):
             for k in (-1, 1):
                 elbow[k] = .35 + (.55 + .4 * s(ph * 5 + k) if talking or action != "talk" else 0)
-    forearm = None
     cave = look.get("cave", False)
+    swing = look.get("swing")             # (arm angle, club angle) for a two-beat hit
+    side = 1 if swing else -1             # which hand holds the club
+    club = cave and not look.get("noclub")
+    sway = 0.0
+    if bend:
+        if action in ("walk", "run"):
+            sp = 13 if action == "run" else 7.5
+            twist += .14 * s(ph * sp)
+            sway = .045 * s(ph * sp)
+            head["yaw"] -= .1 * s(ph * sp)          # eyes stay on the path
+            head["pitch"] += .05 * abs(s(ph * sp))
+        elif action in ("talk", "wave", "point", "think"):
+            sway = .035 * s(ph * 1.6)
+            twist += .06 * s(ph * 1.1)
+        if club and action not in ("run", "jump"):
+            arm[-1] = [.2 + .06 * s(ph * 2), .16]   # club held still and close
+            elbow[-1] = .95
+    if swing:
+        arm[side], elbow[side] = [swing[0], .1], .25
+    forearm = {}
     first = len(out)
     root = Node(out, (x, y + hop + .012 * s(ph * 2.4), z), rot(yaw))
     shake = .012 * s(ph * 47) if mood == "scared" else 0
     for k in (-1, 1):
         hip = root.joint((k * .2, .86, 0), pitch=-leg[k])
         if bend:
-            hip.box((0, -.21, 0), (.37, .48, .38), look["pants"], r=.1, pat=3)
+            hip.box((0, -.21, 0), (.37, .48, .38), look["pants"], r=.1, pat=0 if bend else 3)
             kn = hip.joint((0, -.43, 0), pitch=knee[k])
-            kn.box((0, -.15, 0), (.34, .38, .35), look["pants"], r=.1, pat=3)
+            kn.box((0, -.15, 0), (.34, .38, .35), look["pants"], r=.1, pat=0 if bend else 3)
             kn.box((0, -.29, .02), (.37, .26, .42), look["shoes"], r=.09)
         else:
-            hip.box((0, -.3, 0), (.37, .62, .38), look["pants"], r=.06, pat=3)
+            hip.box((0, -.3, 0), (.37, .62, .38), look["pants"], r=.06, pat=0 if bend else 3)
             hip.box((0, -.72, .02), (.37, .26, .42), look["shoes"], r=.09)
-    body = root.joint((shake, .86, 0), pitch=lean, yaw=twist)
-    body.box((0, .48, 0), (.86, .94, .46), look["shirt"], r=.09, pat=3)
+    body = root.joint((shake, .86, 0), pitch=lean, yaw=twist, roll=sway)
+    body.box((0, .48, 0), (.86, .94, .46), look["shirt"], r=.09, pat=0 if bend else 3)
     body.box((0, .93, .2), (.3, .07, .1), look["skin"], r=.03)
     for k in (-1, 1):
         sh = body.joint((k * .58, .82, 0), pitch=-arm[k][0], roll=k * arm[k][1])
         if bend:
-            sh.box((0, -.17, 0), (.3, .46, .34), look["shirt"], r=.1, pat=3)
+            sh.box((0, -.17, 0), (.3, .46, .34), look["shirt"], r=.1, pat=0 if bend else 3)
             el = sh.joint((0, -.4, 0), pitch=-elbow[k])
-            el.box((0, -.21, 0), (.28, .42, .31), look["skin"], r=.1)
-            if k == -1:
-                forearm = el
+            el.box((0, -.17, 0), (.27, .34, .3), look["skin"], r=.08)
+            el.box((0, -.44, .01), (.31, .22, .34), look["skin"], r=.07)     # block hand
+            forearm[k] = el
         else:
-            sh.box((0, -.2, 0), (.3, .52, .34), look["shirt"], r=.09, pat=3)
+            sh.box((0, -.2, 0), (.3, .52, .34), look["shirt"], r=.09, pat=0 if bend else 3)
             sh.box((0, -.62, 0), (.28, .38, .31), look["skin"], r=.09)
 
     if cave:   # fur tunic over one shoulder, belt and spots
@@ -146,16 +165,24 @@ def person(out, x, z, yaw, t, mood, look, action="talk", talking=False, lt=0.0, 
     hd.box((0, .39, 0), (.82, .76, .72), look["skin"], r=.24)
     hair = look["hair"]
     rnd = random.Random(seed + 11)
-    hd.ball((0, .72, -.06), (.94, .48, .86), hair)
-    hd.box((0, .42, -.34), (.88, .66, .24), hair, r=.11)
-    for _ in range(46):
-        a, b = rnd.uniform(0, math.tau), rnd.uniform(.05, 1.25)
-        px, py, pz = .46 * s(b) * math.cos(a), .66 + .3 * math.cos(b), .42 * s(b) * s(a) - .05
-        if pz > .22 and py < .78:
-            continue
-        d = rnd.uniform(.2, .3)
-        hd.ball((px, py, pz), (d, d, d), hair)
-
+    if bend:       # a few big clean blocks
+        hd.box((0, .76, -.03), (.9, .26, .82), hair, r=.11)
+        hd.box((0, .44, -.33), (.9, .68, .24), hair, r=.11)
+        for tx, ty, tz, w, roll in ((-.28, .9, .08, .3, .3), (.02, .95, -.04, .36, -.12), (.3, .89, .1, .28, -.35)):
+            hd.box((tx, ty, tz), (w, .2, .42), hair, r=.08, roll=roll)
+        for k in (-1, 1):
+            hd.box((k * .42, .55, -.04), (.11, .46, .56), hair, r=.05)
+        hd.box((0, .7, .35), (.66, .12, .1), hair, r=.05)
+    else:
+        hd.ball((0, .72, -.06), (.94, .48, .86), hair)
+        hd.box((0, .42, -.34), (.88, .66, .24), hair, r=.11)
+        for _ in range(46):
+            a, b = rnd.uniform(0, math.tau), rnd.uniform(.05, 1.25)
+            px, py, pz = .46 * s(b) * math.cos(a), .66 + .3 * math.cos(b), .42 * s(b) * s(a) - .05
+            if pz > .22 and py < .78:
+                continue
+            d = rnd.uniform(.2, .3)
+            hd.ball((px, py, pz), (d, d, d), hair)
     blink = (t + seed * 1.3) % 2.9 < .12
     wide = 1.2 if mood == "scared" else 1.0
     for k in (-1, 1):
@@ -169,16 +196,20 @@ def person(out, x, z, yaw, t, mood, look, action="talk", talking=False, lt=0.0, 
         brow = {"scared": (.645, -k * .3), "angry": (.585, k * .45), "happy": (.62, -k * .08)}[mood]
         hd.box((ex, brow[0] + (.02 if talking and s(ph * 5) > .6 else 0), .365), (.22, .05, .04), hair, r=.02, roll=brow[1])
     if cave:   # smooth beard, nose and club
-        hd.ball((0, -.04, .27), (.9, .42, .36), hair)
+        hd.box((0, -.04, .26), (.76, .27, .32), hair, r=.11)
         for k in (-1, 1):
-            hd.ball((k * .36, .16, .28), (.17, .5, .22), hair, roll=-k * .12)
+            hd.box((k * .36, .17, .28), (.15, .46, .22), hair, r=.07)
+            hd.box((k * .1, .255, .39), (.2, .08, .08), hair, r=.035, roll=-k * .18)
         hd.ball((0, .325, .42), (.17, .13, .12), "b8724a")
-        if not look.get("noclub"):
-            hand, up = body.joint((-.58, .82, 0), pitch=-arm[-1][0], roll=-arm[-1][1]), 0.0
-            if bend:
-                hand, up = forearm, .4
-            hand.box((-.06, -.48 + up, .24), (.15, .6, .15), "7a4a25", r=.07, roll=.42)
-            hand.ball((-.29, .02 + up, .24), (.38, .78, .38), "7a4a25", roll=.42)
+        if club:
+            lean_to = swing[1] if swing else .45
+            wrist = forearm[side].joint((0, -.44, .01), pitch=lean_to + arm[side][0] + elbow[side],
+                                        roll=-side * arm[side][1] - side * .22)
+            wrist.box((0, .2, 0), (.13, .9, .13), "7a4a25", r=.05)           # handle through the fist
+            wrist.box((0, -.25, 0), (.18, .09, .18), "4a2c14", r=.03)        # end cap
+            wrist.box((0, .72, 0), (.36, .52, .36), "8a572e", r=.13)         # club head
+            wrist.box((0, .56, 0), (.39, .08, .39), "4a2c14", r=.03)
+            wrist.box((0, 0, .1), (.32, .2, .14), look["skin"], r=.06)       # fingers round it
     mouth = abs(s(ph * 15)) * abs(s(ph * 6.1)) if talking else 0
     if MOUTH is not None and talking:
         mouth = MOUTH
