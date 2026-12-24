@@ -2,7 +2,7 @@
 Read this first when you continue the project.
 
 ## Idea
-Channel name: **Ancient Brain, Modern Life** .
+Channel name: **Ancient Brain, Modern Life**.
 
 An animated educational channel: a cartoon caveman connects ancient human behaviour to modern life.
 Global audience, with a focus on American viewers.
