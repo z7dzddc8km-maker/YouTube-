@@ -40,6 +40,15 @@ def scenery():
     return o
 
 
+def shrink(parts, k, at):
+    for part in parts:
+        for i in range(3):
+            part[i] = part[i] * k + at[i]
+            part[i + 3] *= k
+        if part[19] > 0:
+            part[19] *= k
+
+
 def lush(o):
     """Extra greenery and wildlife for the wide banner."""
     n, rnd = world.Node(o), random.Random(12)
@@ -67,7 +76,7 @@ def lush(o):
             n.ball((x + k * .07, .13, z), (.07, .34 - .07 * abs(k), .07), rnd.choice(greens), roll=-k * .4)
         if rnd.random() < .28:
             n.ball((x + .16, .2, z + .1), (.15, .15, .15), rnd.choice(["ff5d73", "ffd23f", "ffffff", "c46bff"]), glow=.95)
-    # a friendly baby mammoth below the title
+    # a friendly baby mammoth
     fur, ivory = "8a4f2c", "fff0cf"
     first = len(o)
     m = world.Node(o, (0, 0, 0), world.rot(-.5))
@@ -84,12 +93,7 @@ def lush(o):
     for i in (j / 5 for j in range(36)):
         d = .42 - .03 * i
         m.ball((1.45 + .07 * i, 1.55 - .17 * i, .25), (d, d, d), fur)
-    for part in o[first:]:   # shrink to baby size and move into place
-        for i, at in enumerate((-3.9, 0, 1.9)):
-            part[i] = part[i] * .6 + at
-            part[i + 3] *= .6
-        if part[19] > 0:
-            part[19] *= .6
+    shrink(o[first:], .6, (-6.3, 0, 0))   # baby size, left of the title
     # birds in the sky
     for x, y in ((-6.6, 4.3), (-5.7, 4.7), (-4.9, 4.2), (3.0, 4.5), (3.8, 4.1)):
         for k in (-1, 1):
@@ -113,18 +117,23 @@ def portrait_extras(o):
             n.box((x + k * .07, y, -2), (.17, .03, .04), "2b1c33", r=.015, roll=k * .45)
 
 
-def shoot(w, h, eye, target, fov, extra=False, portrait=False):
+def shoot(w, h, eye, target, fov, extra=False, portrait=False, shift=0):
     o = scenery()
     if extra:
         lush(o)
     if portrait:
         portrait_extras(o)
+    first = len(o)
     world.person(o, 0, 0, 0, T, "happy", world.CAVEMAN, "wave")
+    if extra:
+        shrink(o[first:], .65, (0, 0, 0))
     sky_top, sky_low = world.rgb("3b2a78"), world.rgb("ff9a5c")
-    cam = (*eye, *target, math.radians(fov), *sky_top, *sky_low, .36, .006, .55)
+    tall = h + 2 * shift
+    lens = 2 * math.atan(math.tan(math.radians(fov) / 2) * tall / h)
+    cam = (*eye, *target, lens, *sky_top, *sky_low, .36, .006, .55)
     data = struct.pack("i16f", len(o), *cam) + np.asarray(o, np.float32).tobytes()
-    raw = subprocess.run([os.path.join(ROOT, "render"), str(w * 2), str(h * 2)], input=data, capture_output=True, check=True).stdout
-    img = cv2.resize(np.frombuffer(raw, np.uint8).reshape(h * 2, w * 2, 3), (w, h), interpolation=cv2.INTER_AREA)
+    raw = subprocess.run([os.path.join(ROOT, "render"), str(w * 2), str(tall * 2)], input=data, capture_output=True, check=True).stdout
+    img = cv2.resize(np.frombuffer(raw, np.uint8).reshape(tall * 2, w * 2, 3)[shift * 4:], (w, h), interpolation=cv2.INTER_AREA)
     small = cv2.resize(img, (w // 4, h // 4), interpolation=cv2.INTER_AREA)
     lum = small.max(axis=2).astype(np.int16)
     small = (small * np.clip((lum - 222) / 33, 0, 1)[..., None]).astype(np.uint8)
@@ -143,7 +152,7 @@ def words(im, lines, cx, y):
 subprocess.run(["gcc", "-O3", "-march=native", "-ffast-math", "-fopenmp", "render.c", "-o", "render", "-lm"], cwd=ROOT, check=True)
 # Banner: everything important sits inside the middle 1546x423 (what phones show).
 # The camera looks left of the caveman so he stands right of the words.
-banner = shoot(2560, 1440, (-1.45, 2.05, 11.5), (-1.45, 1.9, 0), 34, extra=True)
-words(banner, [("ANCIENT BRAIN", 112, "white"), ("MODERN LIFE", 112, "#ffd23f")], 900, 610)
+banner = shoot(2560, 1440, (-1.45, 2.05, 11.5), (-1.45, 1.9, 0), 34, extra=True, shift=198)
+words(banner, [("ANCIENT BRAIN", 112, "white"), ("MODERN LIFE", 112, "#ffd23f")], 990, 600)
 banner.save(os.path.join(ROOT, "docs", "brand", "banner.png"))
 shoot(800, 800, (.45, 2.35, 4.2), (0, 2.12, 0), 27, extra=True, portrait=True).save(os.path.join(ROOT, "docs", "brand", "profile.png"))

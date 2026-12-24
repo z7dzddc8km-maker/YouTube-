@@ -23,7 +23,7 @@ Heads-up: DreamWorks' *The Croods* also has a caveman called Grug, so the channe
 ## Assets
 | Asset | File |
 |---|---|
-| Banner 2560x1440 | `docs/brand/banner.png` |
+| Banner 2560x1440 (title and Grug stay inside the middle 1546x423) | `docs/brand/banner.png` |
 | Profile photo 800x800 | `docs/brand/profile.png` |
 | Caveman (source) | `world.py` |
 | Cave and campfire (source) | `brand/brand.py` |
