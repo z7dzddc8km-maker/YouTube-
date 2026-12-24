@@ -1,4 +1,4 @@
-# Caveman channel guide
+# Ancient Brain, Modern Life: channel guide
 Read this first when you continue the project.
 
 ## Idea
@@ -10,6 +10,7 @@ Global audience, with a focus on American viewers.
 - Vertical 1080x1920, 24 fps, soft glow, big one-word captions in Poppins Bold
 - Voice: en-US-AndrewNeural, lively rather than monotone
 - Caveman colours: skin #c8865a, hair and beard #3a2416, fur #e39a35, spots #5a3418
+- Caveman finish: one solid shade per part, smooth edges, no fabric texture
 - Title colours: white and #ffd23f with a black outline
 
 ## Assets

@@ -17,6 +17,9 @@ T = .2   # pose time (eyes open)
 
 def caveman(o, x, z):
     world.person(o, x, z, 0, T, "happy", LOOK, "wave")
+    # swap the dotted smile for one solid grin
+    dotted = world.rgb("3a1410")
+    o[:] = [b for b in o if not np.allclose(b[15:18], dotted)]
     n = world.Node(o, (x, 0, z))
     # fur tunic over one shoulder, belt and spots
     n.box((0, 1.21, 0), (.9, .7, .5), FUR, r=.09, pat=3)
@@ -24,20 +27,17 @@ def caveman(o, x, z):
     n.box((0, .9, 0), (.92, .13, .52), SPOT, r=.04)
     for sx, sy, d in ((-.27, 1.38, .15), (.2, 1.18, .19), (-.1, 1.05, .1), (.3, 1.45, .11), (-.25, 1.73, .1)):
         n.ball((sx, sy, .255), (d, d * .8, .03), SPOT)
-    # bushy beard, leaving the mouth clear
-    rnd = random.Random(5)
-    for i in range(-5, 6):
-        d = rnd.uniform(.17, .23)
-        n.ball((i * .075, 1.87 + .007 * i * i, .34), (d, d, .16), HAIR)
-        if abs(i) < 4:
-            n.ball((i * .085, 1.77 + .008 * i * i, .31), (d, d, .18), HAIR)
+    # beard: one smooth shape, mouth left clear
+    n.ball((0, 1.8, .27), (.9, .42, .36), HAIR)
     for k in (-1, 1):
-        n.ball((k * .39, 2.09, .24), (.17, .34, .2), HAIR)
+        n.ball((k * .36, 2.0, .28), (.17, .5, .22), HAIR, roll=-k * .12)
+    for i in range(-30, 31):   # one smooth smile line
+        u = i / 30
+        n.ball((u * .15, 1.99 + .07 * u * u, .365), (.04, .04, .03), "3a1410", glow=.7)
     n.ball((0, 2.165, .42), (.17, .13, .12), "b8724a")   # nose
     # wooden club
-    for i in range(12):
-        d = .13 + .025 * i
-        n.box((-.68 - .037 * i, 1.04 + .085 * i, .22), (d, .2, d), "7a4a25", r=d * .45, roll=.42)
+    n.box((-.72, 1.2, .24), (.15, .6, .15), "7a4a25", r=.07, roll=.42)
+    n.ball((-.95, 1.7, .24), (.38, .78, .38), "7a4a25", roll=.42)
 
 
 def scenery():
@@ -69,12 +69,15 @@ def scenery():
 
 def shoot(w, h, eye, target, fov):
     o = scenery()
+    first = len(o)
     caveman(o, 0, 0)
+    for box in o[first:]:
+        box[-1] = 0   # switch off the cloth pattern
     sky_top, sky_low = world.rgb("3b2a78"), world.rgb("ff9a5c")
     cam = (*eye, *target, math.radians(fov), *sky_top, *sky_low, .36, .006, .55)
     data = struct.pack("i16f", len(o), *cam) + np.asarray(o, np.float32).tobytes()
-    raw = subprocess.run([os.path.join(ROOT, "render"), str(w), str(h)], input=data, capture_output=True, check=True).stdout
-    img = np.frombuffer(raw, np.uint8).reshape(h, w, 3)
+    raw = subprocess.run([os.path.join(ROOT, "render"), str(w * 2), str(h * 2)], input=data, capture_output=True, check=True).stdout
+    img = cv2.resize(np.frombuffer(raw, np.uint8).reshape(h * 2, w * 2, 3), (w, h), interpolation=cv2.INTER_AREA)
     small = cv2.resize(img, (w // 4, h // 4), interpolation=cv2.INTER_AREA)
     lum = small.max(axis=2).astype(np.int16)
     small = (small * np.clip((lum - 222) / 33, 0, 1)[..., None]).astype(np.uint8)
