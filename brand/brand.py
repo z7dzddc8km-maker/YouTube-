@@ -40,8 +40,66 @@ def scenery():
     return o
 
 
-def shoot(w, h, eye, target, fov):
+def lush(o):
+    """Extra greenery and wildlife for the wide banner."""
+    n, rnd = world.Node(o), random.Random(12)
+    greens = ["3f8f3a", "55a83f", "6fbb45", "2f7a3c"]
+    # grassy ground with a dirt clearing for Grug
+    n.box((0, .006, -1), (60, .012, 30), "5f8f36", r=0)
+    n.ball((.3, .012, .4), (7.5, .03, 3.8), "9a6a38")
+    # jungle line along the back, and taller trees at the sides
+    for i in range(34):
+        x = -17 + i * 1.05 + rnd.uniform(-.3, .3)
+        d = rnd.uniform(1.3, 2.5)
+        n.ball((x, d * .25, -10 - rnd.uniform(0, 1.5)), (d, d * .9, d), rnd.choice(greens))
+    for x, z in ((-12, -7), (-8.8, -4.5), (-6.8, -9), (-1.2, -9), (1.0, -8), (4.2, -7.5), (6.6, -3.5), (10, -5)):
+        world._tree(n, x, z, rnd, greens)
+    # bushes, ferns, grass tufts and flowers
+    for x, z, d in ((-7.6, -2.8, 1.3), (-6.6, -3.6, 1.0), (-2.0, -3.6, 1.1), (-1.0, -3.9, .8), (3.3, -3.2, 1.0),
+                    (4.5, -2.4, 1.3), (-8.0, .8, 1.2), (5.4, .6, 1.1), (-4.9, -3.9, .7)):
+        for dx, dd in ((0, 1), (-.45, .7), (.48, .75)):
+            n.ball((x + dx * d, d * dd * .3, z + rnd.uniform(-.2, .2)), (d * dd, d * dd * .75, d * dd), rnd.choice(greens))
+    for _ in range(170):
+        x, z = rnd.uniform(-10, 7), rnd.uniform(-4.5, 4.5)
+        if (x - .3) ** 2 / 14 + (z - .4) ** 2 / 3.6 < 1:
+            continue
+        for k in (-1, 0, 1):
+            n.ball((x + k * .07, .13, z), (.07, .34 - .07 * abs(k), .07), rnd.choice(greens), roll=-k * .4)
+        if rnd.random() < .28:
+            n.ball((x + .16, .2, z + .1), (.15, .15, .15), rnd.choice(["ff5d73", "ffd23f", "ffffff", "c46bff"]), glow=.95)
+    # a friendly baby mammoth below the title
+    fur, ivory = "8a4f2c", "fff0cf"
+    first = len(o)
+    m = world.Node(o, (0, 0, 0), world.rot(-.5))
+    for x in (-.55, .55):
+        for z in (-.5, .5):
+            m.box((x, .4, z), (.42, .8, .42), fur, r=.18)
+    m.ball((0, 1.3, 0), (2.1, 1.5, 1.7), fur)
+    m.ball((.85, 1.75, .25), (1.2, 1.25, 1.15), fur)
+    for k in (-1, 1):
+        m.ball((.75, 1.8, .25 + k * .62), (.55, .75, .18), "a5653a")
+        m.ball((1.35, 1.9, .25 + k * .26), (.14, .18, .14), "17110e", glow=.6)
+        for i in (j / 5 for j in range(31)):
+            m.ball((1.35 + .12 * i, 1.3 - .09 * i + .022 * i * i, .25 + k * .34), (.17, .17, .17), ivory)
+    for i in (j / 5 for j in range(36)):
+        d = .42 - .03 * i
+        m.ball((1.45 + .07 * i, 1.55 - .17 * i, .25), (d, d, d), fur)
+    for part in o[first:]:   # shrink to baby size and move into place
+        for i, at in enumerate((-3.9, 0, 1.9)):
+            part[i] = part[i] * .6 + at
+            part[i + 3] *= .6
+        if part[19] > 0:
+            part[19] *= .6
+    # birds in the sky
+    for x, y in ((-6.6, 4.3), (-5.7, 4.7), (-4.9, 4.2), (3.0, 4.5), (3.8, 4.1)):
+        for k in (-1, 1):
+            n.box((x + k * .16, y, -3), (.36, .06, .08), "2b1c33", r=.03, roll=k * .45)
+
+
+def shoot(w, h, eye, target, fov, extra=False):
     o = scenery()
+    if extra:
+        lush(o)
     world.person(o, 0, 0, 0, T, "happy", world.CAVEMAN, "wave")
     sky_top, sky_low = world.rgb("3b2a78"), world.rgb("ff9a5c")
     cam = (*eye, *target, math.radians(fov), *sky_top, *sky_low, .36, .006, .55)
@@ -66,7 +124,7 @@ def words(im, lines, cx, y):
 subprocess.run(["gcc", "-O3", "-march=native", "-ffast-math", "-fopenmp", "render.c", "-o", "render", "-lm"], cwd=ROOT, check=True)
 # Banner: everything important sits inside the middle 1546x423 (what phones show).
 # The camera looks left of the caveman so he stands right of the words.
-banner = shoot(2560, 1440, (-1.45, 2.05, 11.5), (-1.45, 1.9, 0), 34)
+banner = shoot(2560, 1440, (-1.45, 2.05, 11.5), (-1.45, 1.9, 0), 34, extra=True)
 words(banner, [("ANCIENT BRAIN", 112, "white"), ("MODERN LIFE", 112, "#ffd23f")], 900, 610)
 banner.save(os.path.join(ROOT, "docs", "brand", "banner.png"))
 shoot(800, 800, (.45, 2.35, 4.2), (0, 2.12, 0), 27).save(os.path.join(ROOT, "docs", "brand", "profile.png"))
