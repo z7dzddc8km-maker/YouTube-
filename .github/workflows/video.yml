@@ -13,22 +13,17 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
-          pip install edge-tts
-      - name: Make voice and subtitles
-        run: edge-tts --voice en-US-GuyNeural -f script.txt --write-media voice.mp3 --write-subtitles subs.srt
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install "edge-tts>=7.2" pillow
       - name: Make video
-        run: |
-          # Uses pic.jpg if you have added one, otherwise a plain background
-          if [ -f pic.jpg ]; then
-            input=(-loop 1 -i pic.jpg)
-          else
-            input=(-f lavfi -i color=c=0x3b2a1a:s=1280x720)
-          fi
-          ffmpeg "${input[@]}" -i voice.mp3 \
-            -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,subtitles=subs.srt" \
-            -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest video.mp4
+        run: python3 make_video.py
+      - name: Make voice samples
+        run: python3 voice_samples.py
       - uses: actions/upload-artifact@v4
         with:
           name: video
           path: video.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-samples
+          path: samples/
