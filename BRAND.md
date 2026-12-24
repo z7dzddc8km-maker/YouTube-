@@ -2,8 +2,15 @@
 Read this first when you continue the project.
 
 ## Idea
+Channel name: **Ancient Brain, Modern Life** .
+
 An animated educational channel: a cartoon caveman connects ancient human behaviour to modern life.
 Global audience, with a focus on American viewers.
+
+## Main character
+The caveman is the main character of every video. He is `CAVEMAN` in `world.py`, used by both the video maker and the channel art. His name is **Grug**.
+
+Heads-up: DreamWorks' *The Croods* also has a caveman called Grug, so the channel is named Ancient Brain, Modern Life rather than after him.
 
 ## Look (keep this quality)
 - Blocky 3D narrated story videos, rendered by `render.c`; sets and characters in `world.py`
@@ -18,9 +25,8 @@ Global audience, with a focus on American viewers.
 |---|---|
 | Banner 2560x1440 | `docs/brand/banner.png` |
 | Profile photo 800x800 | `docs/brand/profile.png` |
-| Caveman, cave, campfire (source) | `brand/brand.py` |
-
-The caveman is drawn by `brand/brand.py`. The video maker does not use him yet: its main character is still `HERO` in `world.py`.
+| Caveman (source) | `world.py` |
+| Cave and campfire (source) | `brand/brand.py` |
 
 ## Commands
 - Rebuild channel art: `python3 brand/brand.py` (needs gcc, numpy, opencv, pillow)
@@ -28,7 +34,7 @@ The caveman is drawn by `brand/brand.py`. The video maker does not use him yet: 
 - Test without the voice service: `python3 make_video.py --test`
 
 ## Story prompt
-    Write an original narrated story for a vertical video: a caveman connects one ancient
+    Write an original narrated story for a vertical video: Grug, our caveman, connects one ancient
     human behaviour to modern life. Topic: <TOPIC>.
     12 to 20 lines, one short sentence per line, a strong hook in line 1, a surprise at the end.
     Lines may start with tags in square brackets: street night doors bedroom forest,
@@ -39,5 +45,5 @@ The caveman is drawn by `brand/brand.py`. The video maker does not use him yet: 
 Hook, the modern habit, the ancient reason for it, back to today, twist.
 
 ## Next improvements (suggestions)
-- Make the caveman the video's main character, with a cave set
+- Add a cave set to the videos
 - Long videos: the video maker currently stops at 60 lines, so 18-minute scripts need more work

@@ -1,6 +1,6 @@
 # One line = one shot. Tags are optional.
 [doors wide] Everyone in my town gets to open one door.
-[mid wave] Hi, I'm Kai, and today is my turn.
+[mid wave] Hi, I'm Grug, and today is my turn.
 [doors close think] I thought the gold one was the best.
 [doors mid point] But an old man told me to look at the wooden one.
 [night close scared] Suddenly, every light went out.

@@ -37,6 +37,8 @@ class Node:
 
 
 HERO = dict(shirt="7b2fe0", pants="8d94a3", skin="b9784e", hair="1c1410", shoes="8a3b22")
+# the channel's main character (see BRAND.md). One solid shade per part: no cloth grain.
+CAVEMAN = dict(shirt="c8865a", pants="e39a35", skin="c8865a", hair="3a2416", shoes="c8865a", cave=True)
 FRIEND = dict(shirt="f2862a", pants="3b62b5", skin="f1c49a", hair="7a4522", shoes="eeeeee")
 
 
@@ -83,6 +85,8 @@ def person(out, x, z, yaw, t, mood, look, action="talk", talking=False, lt=0.0, 
     if mood == "angry" and talking:
         lean = .14
 
+    cave = look.get("cave", False)
+    first = len(out)
     root = Node(out, (x, y + hop + .012 * s(ph * 2.4), z), rot(yaw))
     shake = .012 * s(ph * 47) if mood == "scared" else 0
     for k in (-1, 1):
@@ -96,6 +100,14 @@ def person(out, x, z, yaw, t, mood, look, action="talk", talking=False, lt=0.0, 
         sh = body.joint((k * .58, .82, 0), pitch=-arm[k][0], roll=k * arm[k][1])
         sh.box((0, -.2, 0), (.3, .52, .34), look["shirt"], r=.09, pat=3)
         sh.box((0, -.62, 0), (.28, .38, .31), look["skin"], r=.09)
+
+    if cave:   # fur tunic over one shoulder, belt and spots
+        fur, spot = look["pants"], "5a3418"
+        body.box((0, .35, 0), (.9, .7, .5), fur, r=.09)
+        body.box((-.24, .82, 0), (.3, .42, .5), fur, r=.08, roll=-.25)
+        body.box((0, .04, 0), (.92, .13, .52), spot, r=.04)
+        for sx, sy, d in ((-.27, .52, .15), (.2, .32, .19), (-.1, .19, .1), (.3, .59, .11), (-.25, .87, .1)):
+            body.ball((sx, sy, .255), (d, d * .8, .03), spot)
 
     hd = body.joint((0, .98, 0), **head)
     hd.box((0, .39, 0), (.82, .76, .72), look["skin"], r=.24)
@@ -123,16 +135,31 @@ def person(out, x, z, yaw, t, mood, look, action="talk", talking=False, lt=0.0, 
             hd.ball((ex + look_x + .015, .46, .402), (.035, .035, .012), "ffffff", glow=1.0)
         brow = {"scared": (.645, -k * .3), "angry": (.585, k * .45), "happy": (.62, -k * .08)}[mood]
         hd.box((ex, brow[0] + (.02 if talking and s(ph * 5) > .6 else 0), .365), (.22, .05, .04), hair, r=.02, roll=brow[1])
+    if cave:   # smooth beard, nose and club
+        hd.ball((0, -.04, .27), (.9, .42, .36), hair)
+        for k in (-1, 1):
+            hd.ball((k * .36, .16, .28), (.17, .5, .22), hair, roll=-k * .12)
+        hd.ball((0, .325, .42), (.17, .13, .12), "b8724a")
+        hand = body.joint((-.58, .82, 0), pitch=-arm[-1][0], roll=-arm[-1][1])
+        hand.box((-.06, -.48, .24), (.15, .6, .15), "7a4a25", r=.07, roll=.42)
+        hand.ball((-.29, .02, .24), (.38, .78, .38), "7a4a25", roll=.42)
     mouth = abs(s(ph * 15)) * abs(s(ph * 6.1)) if talking else 0
     if mood == "scared":
         hd.ball((0, .17, .355), (.19, .2 + .08 * mouth, .04), "3d0f12", glow=.9)
     elif talking and mouth > .12:
         hd.ball((0, .18, .355), (.24, .06 + .16 * mouth, .04), "3d0f12", glow=.9)
         hd.box((0, .2 + .06 * mouth, .372), (.14, .03, .02), "ffffff", r=.01, glow=.9)
+    elif cave and mood == "happy":   # one smooth smile line
+        for i in range(-30, 31):
+            u = i / 30
+            hd.ball((u * .15, .15 + .07 * u * u, .365), (.04, .04, .03), "3a1410", glow=.7)
     else:  # curved line: smile or frown
         bend = 1 if mood == "happy" else -1
         for i in range(-3, 4):
             hd.ball((i * .043, .17 + bend * .0075 * i * i, .36), (.062, .034, .03), "3a1410", glow=.7)
+    if cave:
+        for o in out[first:]:
+            o[-1] = 0
 
 
 def creature(out, x, z, t, lt=0.0):

@@ -109,7 +109,7 @@ def frame_data(shot, t, lt, dur, talking):
         hz = -.6 + (1.5 if action == "run" else .9) * p
     if shot["set"] == "doors" and shot["cam"] != "close":
         hx, hz, yaw = (-1.35 if shot["cam"] == "wide" else -.7), hz + .3, .2   # stand beside the doors
-    world.person(boxes, hx, hz, yaw, t, mood, world.HERO, action, talking, lt)
+    world.person(boxes, hx, hz, yaw, t, mood, world.CAVEMAN, action, talking, lt)
     if shot["set"] in ("street", "night") and not shot["monster"] and shot["cam"] != "close":
         world.person(boxes, -1.75, -1.1, .5, t, "happy", world.FRIEND, "wave" if no == 0 else "talk", False, lt, seed=5)
     if shot["monster"]:

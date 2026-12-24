@@ -10,34 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import world
 
-SKIN, HAIR, FUR, SPOT = "c8865a", "3a2416", "e39a35", "5a3418"
-LOOK = dict(shirt=SKIN, pants=FUR, skin=SKIN, hair=HAIR, shoes=SKIN)
 T = .2   # pose time (eyes open)
-
-
-def caveman(o, x, z):
-    world.person(o, x, z, 0, T, "happy", LOOK, "wave")
-    # swap the dotted smile for one solid grin
-    dotted = world.rgb("3a1410")
-    o[:] = [b for b in o if not np.allclose(b[15:18], dotted)]
-    n = world.Node(o, (x, 0, z))
-    # fur tunic over one shoulder, belt and spots
-    n.box((0, 1.21, 0), (.9, .7, .5), FUR, r=.09, pat=3)
-    n.box((-.24, 1.68, 0), (.3, .42, .5), FUR, r=.08, roll=-.25)
-    n.box((0, .9, 0), (.92, .13, .52), SPOT, r=.04)
-    for sx, sy, d in ((-.27, 1.38, .15), (.2, 1.18, .19), (-.1, 1.05, .1), (.3, 1.45, .11), (-.25, 1.73, .1)):
-        n.ball((sx, sy, .255), (d, d * .8, .03), SPOT)
-    # beard: one smooth shape, mouth left clear
-    n.ball((0, 1.8, .27), (.9, .42, .36), HAIR)
-    for k in (-1, 1):
-        n.ball((k * .36, 2.0, .28), (.17, .5, .22), HAIR, roll=-k * .12)
-    for i in range(-30, 31):   # one smooth smile line
-        u = i / 30
-        n.ball((u * .15, 1.99 + .07 * u * u, .365), (.04, .04, .03), "3a1410", glow=.7)
-    n.ball((0, 2.165, .42), (.17, .13, .12), "b8724a")   # nose
-    # wooden club
-    n.box((-.72, 1.2, .24), (.15, .6, .15), "7a4a25", r=.07, roll=.42)
-    n.ball((-.95, 1.7, .24), (.38, .78, .38), "7a4a25", roll=.42)
 
 
 def scenery():
@@ -69,10 +42,7 @@ def scenery():
 
 def shoot(w, h, eye, target, fov):
     o = scenery()
-    first = len(o)
-    caveman(o, 0, 0)
-    for box in o[first:]:
-        box[-1] = 0   # switch off the cloth pattern
+    world.person(o, 0, 0, 0, T, "happy", world.CAVEMAN, "wave")
     sky_top, sky_low = world.rgb("3b2a78"), world.rgb("ff9a5c")
     cam = (*eye, *target, math.radians(fov), *sky_top, *sky_low, .36, .006, .55)
     data = struct.pack("i16f", len(o), *cam) + np.asarray(o, np.float32).tobytes()
