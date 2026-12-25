@@ -29,6 +29,12 @@ Global audience, with a focus on American viewers.
 - Everything must work from a phone, with free tools.
 - Keep scripts, prompts and assets in this project.
 
+**Editing and animation reference** (owner, 25 December 2026)
+- Follow `research/animation-reference.md` in every video: a new shot about every 2 seconds, a camera that keeps moving,
+  small clear gestures, one-word pop captions, soft bright shading with mood by colour, wall-to-wall voice and music.
+- Take the technique only. Never reuse the reference's story, characters, sets, footage or song.
+- Backing loop available: `assets/music/original_bounce_112bpm.mp3`.
+
 ## Main character
 The caveman is the main character of every video. He is `CAVEMAN` in `world.py`, used by both the video maker and the channel art. His name is **Grug**.
 
