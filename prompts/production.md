@@ -6,6 +6,7 @@ The team and their exact prompts are in `agents.md`.
 3. **Fact checker** checks research and script together; soften or cut what the sources do not support.
 4. **Animate** (Claude) in the style of `film.py` and `world.py`, one scene per story beat.
    Do not use the sharp-cornered `blocky/` style.
+   Edit and animate as in `../research/animation-reference.md` (technique only).
 5. **Test pictures**, then **render** on GitHub Actions.
 6. **Animation checker** looks for errors and continuity problems.
 7. **Final reviewer** gives the go-ahead, or lists what to redo and by whom.
