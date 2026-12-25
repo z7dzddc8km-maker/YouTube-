@@ -27,3 +27,7 @@ The team and their exact prompts are in `agents.md`: 4 researchers, 4 validators
 - No robot voice.
 - Stories must sound like a person telling them, not a list of facts.
 - More movement than feels necessary: still or slow shots read as dead.
+- Clothes and hair must move with the body. Attach them to the body and head joints, never at a fixed spot
+  (seen on Oona in the left-on-read video: she ran and her dress stayed behind).
+- No glowing orbs forming inside or passing into a character: keep fireflies, hair clips and effects clear of people.
+- Error hunters check running and walking shots frame by frame for both.
