@@ -22,6 +22,12 @@ Global audience, with a focus on American viewers.
 - Mouths move only for a character's own words.
 - Clothes and hair move with the body. No glowing orbs inside or passing into characters.
 
+**Quality bar** (owner, 25 December 2026, after the first "Tall Ones" render was rejected)
+- Full, colourful backgrounds in every shot (houses, forest, paths, props). No bare fields or empty sky-and-ground.
+- No glitches: nothing floating, detached or passing through anything.
+- Run the six-role team before delivering, and watch the finished video. Do not call it good from small test pictures.
+- Show the owner full-size test frames of the new look before the full render.
+
 **Delivery**
 - Posted as YouTube Shorts and TikTok. Give a posting pack with every video: title, description, hashtags,
   pinned comment and a short TikTok caption. Every caption is under 100 characters.
