@@ -1,0 +1,20 @@
+name: Chloe voices
+on:
+  push:
+    branches: [chloe-unicorn]
+    paths: [chloe/script.json, chloe/voice.py, .github/workflows/chloe-voice.yml]
+permissions:
+  contents: write
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install "edge-tts>=7.2"
+      - run: python3 chloe/voice.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add chloe/voice
+          git commit -m "Chloe voice lines" && git push
