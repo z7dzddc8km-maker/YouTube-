@@ -1,41 +1,22 @@
-# The team for every video: 4 researchers, 4 validators, 2 error hunters
-Run them in that order. Replace <TOPIC>. Each writes one file and changes nothing else.
+# The team for every video (final, set by the owner 25 December 2026)
+Replace <TOPIC>. Run in this order.
 
-## Researchers (in parallel)
-Give each: "At most 8 web calls. Up to 12 numbered claims or points, each with plain wording,
-confidence (strong / moderate / speculative), source URL, and whether you actually opened the page."
+1. **Trend researcher** (`research/<slug>/trends.md`): "Find what is popular on YouTube now and what would work
+   for this channel's concept. Help the content researcher where useful. Give source links."
+2. **Content researcher** (`research/<slug>/content.md`): "Research the content of <TOPIC>. Separate well
+   established facts from theories and myths. Give the source URL for each and say if you opened it."
+3. **Writer** (`scripts/<slug>.md`): "After both researchers, write the script and posting pack using
+   `prompts/story.md` and `prompts/posting.md`."
+4. **Fact checker**: "Open the sources yourself. Check that the research and the script agree, and that every
+   factual line and the posting text is supported."
+5. **Animation checker**: "Look for animation errors and continuity errors. Check running and walking shots
+   frame by frame, clothes and hair following the body, and effects passing into characters."
+6. **Final reviewer**: "Watch the finished video to see if everything works together. Give the final go-ahead,
+   or send it back: list each error and who must redo what." You check frames and audio; say what you could not check.
 
-1. **Science** (`research/<slug>/1-science.md`): "Research the psychology behind <TOPIC> for a US-audience
-   narrated Short. Separate what is well established from popular myths. Prefer peer-reviewed or university sources."
-2. **Ancient brain** (`.../2-ancient.md`): "Research the ancient human behaviour linked to <TOPIC>
-   (anthropology, evolution). Mark every hypothesis as a hypothesis. List tempting claims to avoid."
-3. **Video craft and rules** (`.../3-craft.md`): "Research current practice for 90-150 s narrated animated
-   Shorts and TikToks: hook, pacing, story, captions, music; and current platform rules (length, copyright
-   claims, AI disclosure, monetisation, made for kids). Say when a tip is only creator opinion."
-4. **Code and animation** (`.../4-code.md`): "Read film.py, world.py, render.c and make_video.py. What still
-   looks stiff, slow or fake? Give prioritised changes with code sketches and render cost."
-
-## Validators (after the draft script exists, in parallel)
-Give each: "You are a sceptical fact-checker. Do not trust the research notes. Open the sources yourself.
-For each line give SUPPORTED / SOFTEN / UNSUPPORTED / STORY, a rewording in the same chatty voice,
-and the URL you actually read."
-
-1. The science lines.
-2. The ancient-human and history lines.
-3. The advice lines (what we tell viewers to try).
-4. Platform rules, plus the title, description, hashtags and pinned comment.
-
-## Error hunters (after test pictures or the finished video, in parallel)
-They only look for faults; they do not praise or redesign.
-
-1. **Picture**: "Extract a frame every second and look at all of them. Report glitches, missing ground,
-   characters walking backwards, clipping, captions covering faces, mouths moving in silence, blurry or
-   washed-out frames, wrong size (must be 1080x1920). Give the time of each."
-2. **Story and sound**: "Check the script against scripts/ and the validators' rewordings, spelling in captions,
-   caption timing against word times, volume levels, voice buried under music, length, and claims in the
-   posting text that the script does not support. Listen if you can; if you cannot, say so."
-
-Fix what they find, then run only the check that failed again.
+## Animation
+Claude animates and leads the other agents, guiding them until they can work on their own.
+If they become better at it than Claude, Claude moves to supervisor and they take full control.
 
 ## Roles for learning from reference videos (agreed 25 December 2026)
 1. **Scout**: finds popular topics and music (from published text; it cannot watch videos).

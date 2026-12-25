@@ -13,7 +13,7 @@ Global audience, with a focus on American viewers.
 - A lively story that sounds like a person telling it. Include the background for each scene.
 - About 2 minutes, unless the owner gives a length for that video.
 - Audience: global, with a focus on American viewers.
-- Every video gets 4 researchers, 4 validators and 2 error hunters (`prompts/agents.md`). If they were not all run, say so.
+- Every video gets the six-role team in `prompts/agents.md`; Claude animates and leads. If a role was not run, say so.
 
 **Picture and sound**
 - Use the rounded-edge blocky style of "Left on read" (see Look). Roblox is a reference for character shapes only.
@@ -77,7 +77,7 @@ channel video until it is switched over.
 
 ## Start here for every new video
 Read `prompts/production.md`, `prompts/agents.md`, `prompts/story.md` and `prompts/posting.md`.
-Every video gets 4 researchers, 4 validators and 2 error hunters. Research and fact-checks live in `research/`,
+Every video gets the team in `prompts/agents.md`. Research and fact-checks live in `research/`,
 finished scripts in `scripts/`, voice samples in `assets/voices/`.
 
 - The animated 2-minute Grug film: `film.py`, run by **Actions → Grug film → Run workflow**
