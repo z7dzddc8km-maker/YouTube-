@@ -7,6 +7,28 @@ Channel name: **Ancient Brain, Modern Life**.
 An animated educational channel: a cartoon caveman connects ancient human behaviour to modern life.
 Global audience, with a focus on American viewers.
 
+## Owner's standing rules (apply without being asked)
+**Story and facts**
+- Popular topics likely to do well. Research and fact-check every one.
+- A lively story that sounds like a person telling it. Include the background for each scene.
+- About 2 minutes, unless the owner gives a length for that video.
+- Audience: global, with a focus on American viewers.
+- Every video gets 4 researchers, 4 validators and 2 error hunters (`prompts/agents.md`). If they were not all run, say so.
+
+**Picture and sound**
+- Use the sharp blocky style in `blocky/` (see Look). Roblox is a reference for character shapes only.
+- Very lively and animated, with more locations for depth.
+- Natural voice, never robotic. Original music.
+- Mouths move only for a character's own words.
+- Clothes and hair move with the body. No glowing orbs inside or passing into characters.
+
+**Delivery**
+- Posted as YouTube Shorts and TikTok. Give a posting pack with every video: title, description, hashtags,
+  pinned comment and a short TikTok caption. Every caption is under 100 characters.
+- Suggest music that is doing well (`research/trends-2026-12.md`). Add copyrighted songs only in the app's sound picker.
+- Everything must work from a phone, with free tools.
+- Keep scripts, prompts and assets in this project.
+
 ## Main character
 The caveman is the main character of every video. He is `CAVEMAN` in `world.py`, used by both the video maker and the channel art. His name is **Grug**.
 
@@ -46,13 +68,15 @@ rounded look in `world.py`.
 | Profile photo 800x800 | `docs/brand/profile.png` |
 | Caveman (source) | `world.py` |
 | Cave and campfire (source) | `brand/brand.py` |
+| Voice samples | `assets/voices/` |
+| Blocky characters, props and places | `blocky/` |
 
 ## Commands
 - Rebuild channel art: `python3 brand/brand.py` (needs gcc, numpy, opencv, pillow)
 - Make a video: **Actions → Make video → Run workflow**, or the web page's **Make my video**
 - Test without the voice service: `python3 make_video.py --test`
 
-## Story prompt
+## Story prompt (for the quick Make video tool only; full films use `prompts/story.md`)
     Write an original narrated story for a vertical video: Grug, our caveman, connects one ancient
     human behaviour to modern life. Topic: <TOPIC>.
     12 to 20 lines, one short sentence per line, a strong hook in line 1, a surprise at the end.

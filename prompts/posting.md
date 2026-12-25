@@ -1,7 +1,7 @@
 # Posting pack (give this with every finished video)
 YouTube Shorts and TikTok: title, description, hashtags, pinned comment, short caption.
 The posting text must pass the same fact-check as the script.
-**Every caption must be 100 characters or fewer, hashtags and emoji included.** Count before giving it.
+**Every caption must be under 100 characters, hashtags and emoji included.** Count before giving it.
 
 ## Video 1
 **Title:** Why You Can't Stop Checking Your Phone (Blame Grug) #shorts

@@ -4,7 +4,8 @@ The team and their exact prompts are in `agents.md`: 4 researchers, 4 validators
 1. **Research** (4 in parallel).
 2. **Draft the script** with `story.md`. Every episode needs its own plot and ending.
 3. **Validate** (4 in parallel), then soften or cut what the sources do not support.
-4. **Animate**: copy the shape of `film.py` (one scene function per story beat, a SHOTS list).
+4. **Animate** with the blocky assets in `blocky/` (the chosen style), one scene per story beat.
+   `film.py` is the older rounded look: do not copy its style.
 5. **Test pictures**: `python3 film.py stills --test`, and look at them.
 6. **Render**: Actions → Grug film → Run workflow.
 7. **Error hunt** (2 in parallel); fix and render again if needed.
