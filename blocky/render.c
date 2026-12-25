@@ -4,8 +4,7 @@
 #include <math.h>
 #include <stdint.h>
 #include <pthread.h>
-#define W 1080
-#define H 1920
+static int W=1080,H=1920,mode=0;
 #define S 2
 #define RW (W*S)
 #define RH (H*S)
@@ -62,8 +61,9 @@ static void tri(P a,P b,P c,const Box*bb,float nl,V n,float su,float sv,int y0b,
    float edge= e<.035f ? (((su>.1f)&&(sv>.1f))?.88f:1.f):1.f;
    col[0]*=(amb*.98f+d*.74f)*edge; col[1]*=(amb*.90f+d*.57f)*edge; col[2]*=(amb*.90f+d*.34f)*edge;
   }
+  if(mode==1&&bb->e<.5f){col[0]*=.42f;col[1]*=.46f;col[2]*=.78f;}
   float fog=(z-22)/75; if(fog<0)fog=0; if(fog>.62f)fog=.62f; if((int)bb->fl&2)fog=0;
-  col[0]+=(232-col[0])*fog; col[1]+=(150-col[1])*fog; col[2]+=(108-col[2])*fog;
+  col[0]+=((mode==1?55:232)-col[0])*fog; col[1]+=((mode==1?44:150)-col[1])*fog; col[2]+=((mode==1?92:108)-col[2])*fog;
   for(int i=0;i<3;i++)fb[idx*3+i]=col[i]>255?255:(uint8_t)col[i];
  }}}
 static void *draw(void*arg){Job*j=arg;
@@ -73,6 +73,9 @@ static void *draw(void*arg){Job*j=arg;
    float dx=(x-RW*.84f)/RW,dy=(y-RH*.075f)/RW; float d=sqrtf(dx*dx+dy*dy);
    float gl=.85f*expf(-d*4.2f); if(d<.085f)gl=1;
    r+=(255-r)*gl; g+=(236-g)*gl; bl+=(110-bl)*gl;
+   if(mode==1){float mx=(x-RW*.8f)/RW,my=(y-RH*.09f)/RW; float m=sqrtf(mx*mx+my*my); float mg=.6f*expf(-m*9); if(m<.06f)mg=1;
+     r=18+50*k; g=18+38*k; bl=48+60*k; r+=(240-r)*mg; g+=(240-g)*mg; bl+=(255-bl)*mg;
+     unsigned s=(unsigned)(x/6)*73856093u^(unsigned)(y/6)*19349663u; if((s%997)==0&&t<.3f){r=g=bl=230;}}
    fb[i*3]=r;fb[i*3+1]=g;fb[i*3+2]=bl;}}
  for(int k=0;k<nb;k++){Box*b=&bx[k]; V w[8]; for(int i=0;i<8;i++)w[i]=vert(b->m,i);
   V cen={b->m[3],b->m[7],b->m[11]};
@@ -97,11 +100,12 @@ static void *draw(void*arg){Job*j=arg;
  for(int y=j->y0/S;y<j->y1/S;y++)for(int x=0;x<W;x++)for(int c=0;c<3;c++){int s=0;
    for(int a=0;a<S;a++)for(int d=0;d<S;d++)s+=fb[((y*S+a)*RW+x*S+d)*3+c]; out[(y*W+x)*3+c]=(s+S*S/2)/(S*S);}
  return 0;}
-int main(){
+int main(int argc,char**argv){
+ if(argc>2){W=atoi(argv[1]);H=atoi(argv[2]);}
  zb=malloc(sizeof(float)*RW*RH); fb=malloc((size_t)RW*RH*3); out=malloc(W*H*3); sm=malloc(sizeof(float)*SM*SM); bx=malloc(sizeof(Box)*20000);
  L=nm((V){.45f,.8f,.55f}); LR=nm(cr((V){0,1,0},L)); LU=cr(L,LR);
- float h[8];
- while(fread(h,4,8,stdin)==8){nb=(int)h[7]; if(fread(bx,sizeof(Box),nb,stdin)!=(size_t)nb)break;
+ float h[9];
+ while(fread(h,4,9,stdin)==9){mode=(int)h[7]; nb=(int)h[8]; if(fread(bx,sizeof(Box),nb,stdin)!=(size_t)nb)break;
   cam=(V){h[0],h[1],h[2]}; F=nm(sub((V){h[3],h[4],h[5]},cam)); R=nm(cr(F,(V){0,1,0})); U=cr(R,F);
   foc=RH*.5f/tanf(h[6]*3.14159265f/360);
   shmap(); pthread_t th[8]; Job jb[8];

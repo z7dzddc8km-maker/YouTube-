@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [grug-berries]
-    paths: [berries/**, make_video.py, .github/workflows/berries.yml]
+    paths: [berries/**, blocky/**, make_video.py, .github/workflows/berries.yml]
 permissions:
   contents: read
 jobs:

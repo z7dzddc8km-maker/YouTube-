@@ -15,11 +15,21 @@ ENERGY = {"calm": (8, 0, 3), "lively": (18, 10, 8), "hype": (27, 18, 13)}[os.get
 TEST = "--test" in sys.argv          # silent audio, no internet needed
 
 # words that choose a set or an action when a line has no tags
-SET_WORDS = {"bedroom": r"\b(bed|bedroom|room|home|house|window|sleep|woke|mom|dad)\b",
+SET_WORDS = {"office": r"\b(office|work|boss|meeting|desk|email|emails)\b",
+             "shop": r"\b(shop|shops|store|supermarket|shopping|buy|bought|checkout)\b",
+             "kitchen": r"\b(kitchen|cook\w*|fridge|snack|snacks|dinner|breakfast)\b",
+             "beach": r"\b(beach|sea|ocean|sand|holiday|swim\w*)\b",
+             "desert": r"\b(desert|cactus|dunes?|thirsty)\b",
+             "snow": r"\b(snow\w*|ice|winter|frozen|cold)\b",
+             "park": r"\b(park|picnic|garden|bench|walked the dog)\b",
+             "city": r"\b(city|downtown|traffic|car|cars|traffic light|skyscraper)\b",
+             "cave": r"\b(cave|campfire|fire)\b",
+             "valley": r"\b(grug|mammoth|hunt\w*|berr\w*|tribe|ancient)\b",
+             "bedroom": r"\b(bed|bedroom|room|home|house|window|sleep|woke|mom|dad)\b",
              "forest": r"\b(forest|woods|tree|trees|jungle)\b",
              "doors": r"\b(door|doors|castle|choose|portal)\b",
              "night": r"\b(night|dark|midnight|moon)\b",
-             "street": r"\b(town|street|school|morning|outside|city|day)\b"}
+             "street": r"\b(town|street|school|morning|outside|day)\b"}
 ACTION_WORDS = {"run": r"\b(ran|run|running|chase[ds]?|escaped?)\b", "walk": r"\b(walk\w*|went|follow\w*)\b",
                 "wave": r"\b(hi|hello|bye|wave[ds]?|welcome)\b", "point": r"\b(there|look|that|point\w*)\b",
                 "think": r"\b(think|thought|wonder\w*|maybe|why|remember\w*)\b",
@@ -38,7 +48,7 @@ def read_story():
 
 
 def parse(lines):
-    shots, place = [], "street"
+    shots, place = [], "valley"
     for line in lines:
         m = re.match(r"\[(.*?)\]\s*(.*)", line)
         words = m.group(2) if m else line
@@ -46,13 +56,13 @@ def parse(lines):
         low = words.lower()
         if not words:
             continue
-        found = next((t for t in tags if t in world.SETS), None) or next((s for s, r in SET_WORDS.items() if re.search(r, low)), None)
+        found = next((t for t in tags if t in world.SETS or t in ("valley", "cave", "city", "office", "shop", "beach", "desert", "snow", "park", "kitchen")), None) or next((s for s, r in SET_WORDS.items() if re.search(r, low)), None)
         place = found or place
         mood = next((t for t in tags if t in ("happy", "scared", "angry")), None) or ("scared" if re.search(SCARY, low) else "happy")
         action = next((t for t in tags if t in ("talk", "walk", "run", "wave", "point", "think", "jump")), None) \
             or next((a for a, r in ACTION_WORDS.items() if re.search(r, low)), "talk")
         cam = next((t for t in tags if t in ("wide", "mid", "close")), None) or ("wide" if not shots else ("mid", "close", "wide")[len(shots) % 3])
-        monster = "monster" in tags or bool(re.search(r"\b(monster|creature|there it was)\b", low))
+        monster = "monster" in tags or "mammoth" in tags or bool(re.search(r"\b(monster|creature|mammoth|there it was)\b", low))
         shots.append((dict(set=place, mood=mood, action=action, cam=cam, monster=monster, no=len(shots)), words))
     if not shots:
         sys.exit("The story is empty")
@@ -100,39 +110,6 @@ async def speak(text, path, shot):
     return marks
 
 
-def frame_data(shot, t, lt, dur, talking):
-    boxes, top, low, sun, fog, amb = world.SETS[shot["set"]]()
-    mood, action, no = shot["mood"], shot["action"], shot["no"]
-    p = lt / max(dur, .1)
-    hx, hz, yaw = 0.0, 0.0, .1 * math.sin(t * .8)
-    if action in ("walk", "run"):
-        hz = -.6 + (1.5 if action == "run" else .9) * p
-    if shot["set"] == "doors" and shot["cam"] != "close":
-        hx, hz, yaw = (-1.35 if shot["cam"] == "wide" else -.7), hz + .3, .2   # stand beside the doors
-    world.person(boxes, hx, hz, yaw, t, mood, world.CAVEMAN, action, talking, lt)
-    if shot["set"] in ("street", "night") and not shot["monster"] and shot["cam"] != "close":
-        world.person(boxes, -1.75, -1.1, .5, t, "happy", world.FRIEND, "wave" if no == 0 else "talk", False, lt, seed=5)
-    if shot["monster"]:
-        world.creature(boxes, 1.15, -2.7, t, lt)
-
-    dist, ey, ty = {"wide": (9.0, 3.1, 1.6), "mid": (6.0, 2.2, 1.6), "close": (3.8, 2.25, 2.0)}[shot["cam"]]
-    if shot["monster"]:
-        dist, ey, ty = max(dist, 8.0), 1.5, 2.5
-    if shot["set"] == "doors" and shot["cam"] == "wide":
-        dist, ey, ty = 10.5, 2.0, 2.3
-    ease = 1 - (1 - min(lt / .35, 1)) ** 3
-    dist *= 1.14 - .14 * ease - .08 * p        # snap in on each cut, then push
-    a = (-.28, .2, -.1, .3)[no % 4] * (.6 if shot["cam"] == "close" else 1) + .09 * p * (1 if no % 2 else -1)
-    sx = sy = 0.0
-    if mood == "scared":
-        k = .012 + (.07 * max(0, 1 - lt / .4) if action == "jump" else 0)
-        sx, sy = k * math.sin(t * 31), k * math.sin(t * 43)
-    cam = (math.sin(a) * dist + sx, ey + sy, math.cos(a) * dist + hz * .4, sx, ty + sy, hz * .4,
-           math.radians(50), *top, *low, sun, fog, amb)
-    data = struct.pack("i16f", len(boxes), *cam)
-    return data + np.asarray(boxes, np.float32).tobytes()
-
-
 def glow(frame):
     """Bright things bleed light, like the game renders."""
     small = cv2.resize(frame, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
@@ -143,7 +120,7 @@ def glow(frame):
 
 
 _words = {}
-CAPTION_Y = .66
+CAPTION_Y = .75
 
 
 def caption(frame, word, age):
@@ -173,7 +150,9 @@ def caption(frame, word, age):
 
 
 async def main():
-    subprocess.run("gcc -O3 -march=native -ffast-math -fopenmp render.c -o render -lm", shell=True, check=True)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "blocky"))
+    import story
+    subprocess.run("gcc -O3 -march=native -ffast-math blocky/render.c -o blocky/render_bin -lm -lpthread", shell=True, check=True)
     shots = parse(read_story())
     os.makedirs("build", exist_ok=True)
     timed, pcm = [], []
@@ -190,7 +169,7 @@ async def main():
     with wave.open("build/voice.wav", "wb") as f:
         f.setnchannels(1); f.setsampwidth(2); f.setframerate(24000); f.writeframes(b"".join(pcm))
 
-    ray = subprocess.Popen(["./render", str(W), str(H)], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    ray = subprocess.Popen(["blocky/render_bin", str(W), str(H)], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     sound = "highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=80,equalizer=f=3200:t=q:w=1:g=3,loudnorm=I=-14:TP=-1.5"
     out = subprocess.Popen([FFMPEG, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                             "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", "build/voice.wav",
@@ -198,14 +177,15 @@ async def main():
                             "-af", sound, "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest",
                             "-movflags", "+faststart", "video.mp4"], stdin=subprocess.PIPE)
     done, total = 0, sum(f for *_, f in timed)
+    said_line = {shot["no"]: text for shot, text in shots}
     for shot, marks, frames in timed:
         for k in range(frames):
             now = k / FPS
             talking = any(a - .05 <= now <= b + .05 for a, b, _ in marks)
-            ray.stdin.write(frame_data(shot, done / FPS, now, frames / FPS, talking))
+            ray.stdin.write(story.frame(shot, said_line[shot["no"]], done / FPS, now, frames / FPS, talking))
             ray.stdin.flush()
             img = np.frombuffer(ray.stdout.read(W * H * 3), np.uint8).reshape(H, W, 3)
-            img = glow(img)
+            img = story.post(img)
             said = [(a, w) for a, _, w in marks if a <= now]
             if said:
                 caption(img, said[-1][1], now - said[-1][0])

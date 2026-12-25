@@ -16,19 +16,28 @@ Heads-up: DreamWorks' *The Croods* also has a caveman called Grug, so the channe
 **Dave** is the modern-day bloke (`GUY` in `film.py`: blue shirt, dark hair). Grug does the ancient version,
 Dave does the modern one, and they make the same mistake.
 
-## Look (keep this quality)
-- Blocky 3D narrated story videos, rendered by `render.c`; sets and characters in `world.py`
-- Vertical 1080x1920, 24 fps, soft glow, big one-word captions in Poppins Bold
+## Look (keep this style: chosen by the owner, 25 December 2026)
+- **Sharp blocky 3D** (not rounded): the shapes, textures and animation of "Count the Berries"
+- **The original sunset colours**: salmon-to-orange sky, big yellow sun, warm greens and browns, fireflies
+- **The original big round eyes** with a white glint, and a smile
+- Vertical 1080x1920, 24 fps, soft glow, one-word captions in Poppins Bold, three quarters down
 - Voice: en-US-AndrewNeural, lively rather than monotone
-- Caveman colours: skin #c8865a, hair and beard #3a2416, fur #e39a35, spots #5a3418
-- Caveman finish: one solid shade per part, smooth edges, no fabric texture
-- Title colours: white and #ffd23f with a black outline
+- Grug: skin #c8865a, hair and beard #3a2416, fur #e39a35, spots #5a3418. Dave: blue shirt, no beard
+- The fish (or any surprise) stays hidden until the reveal
+- Mouths move only for words a character says, never for the narrator
 
-- Shapes: clean, chunky block-avatar style (Roblox is a reference for shapes only; the characters are our own).
-  Big simple blocks with rounded edges, block hands, no fabric grain, no clusters of small balls for hair.
-- The club is always gripped in a hand (`world.py`); for a hit, set `swing=(arm angle, club angle)`.
+### Blocky assets (`blocky/`)
+| File | What is in it |
+|---|---|
+| `kit.py` | Grug and Dave, mammoth, fish, club, berries, basket, valley, cave, props |
+| `places.py` | city, office, shop, kitchen, beach, desert, snow, park |
+| `story.py` | turns story lines into shots; also street, bedroom, doors, forest, night |
+| `render.c` | the block renderer |
 
-- Mouths: a character's mouth moves only for words that character says. It stays closed while the narrator talks.
+Story tags: a place (`valley cave night forest street city office shop kitchen bedroom beach desert snow park doors`),
+a shot (`wide mid close`), a mood (`happy scared angry`), an action (`talk walk run wave point think jump`), `mammoth`.
+The video maker (`make_video.py`) uses these. `film.py`, `newyear.py` and the channel art still use the older
+rounded look in `world.py`.
 
 ## Assets
 | Asset | File |
