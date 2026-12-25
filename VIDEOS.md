@@ -12,6 +12,7 @@ and apply them without asking the owner to repeat them.
 | Count the Berries | `scripts/grug-count-the-berries.md` | `berries/berries.py` | main (also `grug-berries`) |
 | Gossip | `scripts/grug-gossip.md` | `gossip.py`, `blocks.c` | `grug-gossip` |
 | Left on read | `scripts/grug-left-on-read.md` | `leftonread.py` | `grug-left-on-read` |
+| Why you keep putting it off (long, 10 min) | `scripts/grug-procrastination.md` | script only | `grug-procrastination` |
 
 To read a file on another branch: `git fetch origin <branch>`, then `git show FETCH_HEAD:<path>`.
 Add a row here for every new video.
