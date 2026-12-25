@@ -31,7 +31,7 @@ details{margin-top:18px}
 <p>This page needs a GitHub token so it can start your video.</p>
 <ol>
 <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">new token</a>.</li>
-<li>Repository access: <b>Only select repositories</b> → <b>YouTube-</b>.</li>
+<li>Repository access: <b>Only select repositories</b> → <b>Caveman-YouTube</b>.</li>
 <li>Permissions: add <b>Actions</b>, set to <b>Read and write</b>.</li>
 <li>Generate it, copy it, paste it below.</li>
 </ol>
@@ -66,7 +66,7 @@ details{margin-top:18px}
 <div id="runs"></div>
 </main>
 <script>
-const API="https://api.github.com/repos/z7dzddc8km-maker/YouTube-/actions";
+const API="https://api.github.com/repos/z7dzddc8km-maker/Caveman-YouTube/actions";
 const $=id=>document.getElementById(id);
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const load=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}};
@@ -122,7 +122,7 @@ $("go").onclick=async()=>{
   $("go").disabled=true;$("msg").textContent="Starting…";
   try{
     const r=await call("/workflows/video.yml/dispatches",{method:"POST",body:JSON.stringify({ref:"main",inputs:{story,voice:$("voice").value,energy:$("energy").value}})});
-    $("msg").textContent=r.ok?"Started. It takes a few minutes.":r.status===401?"GitHub rejected the token. Make a new one.":r.status===403||r.status===404?"The token needs Actions: Read and write on YouTube-.":"GitHub error "+r.status;
+    $("msg").textContent=r.ok?"Started. It takes a few minutes.":r.status===401?"GitHub rejected the token. Make a new one.":r.status===403||r.status===404?"The token needs Actions: Read and write on Caveman-YouTube.":"GitHub error "+r.status;
     if(r.ok)setTimeout(runs,4000);
   }catch(e){$("msg").textContent="No connection. Try again."}
   $("go").disabled=false;
