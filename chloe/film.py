@@ -13,41 +13,8 @@ def ease(x): x = clamp(x); return x * x * (3 - 2 * x)
 def lerp(a, b, k): return a + (b - a) * k
 def vlerp(a, b, k): return Vector(a).lerp(Vector(b), k)
 
-# ---------------------------------------------------------------- timeline
-SCRIPT = json.load(open(os.path.join(HERE, "script.json")))
-try:
-    WORDS = json.load(open(os.path.join(HERE, "voice", "words.json")))
-except FileNotFoundError:
-    WORDS = [[[i * .36, i * .36 + .3, w] for i, w in enumerate(t.split())] for _, _, t in SCRIPT]
-def timeline():
-    """Each line starts after a short pause; spare time becomes breathing room for the action."""
-    durs = [m[-1][1] + .25 for m in WORDS]
-    extra = {"trail": .5, "peek": 1.2, "arrive": 1.6, "lick": 1.2, "mount": 1.8, "float": 2.2, "leap": 3.0,
-             "cheer": 1.5, "home": 1.2, "end": .8}
-    pads = []
-    for i, (scene, _, _) in enumerate(SCRIPT):
-        last = i + 1 == len(SCRIPT) or SCRIPT[i + 1][0] != scene
-        pads.append(.25 + (extra.get(scene, .4) if last else 0))
-    spare = TOTAL - sum(durs) - sum(pads)
-    if spare >= 0:
-        pads = [p + spare * p / sum(pads) for p in pads]
-    lines, scenes, t = [], [], 0.0
-    for i, (scene, who, text) in enumerate(SCRIPT):
-        lines.append(dict(start=t + .2, who=who, marks=WORDS[i], scene=scene))
-        d = durs[i] + pads[i]
-        if scenes and scenes[-1][0] == scene: scenes[-1][2] += d
-        else: scenes.append([scene, t, d])
-        t += d
-    return lines, scenes, t
-LINES, SCENES, LENGTH = timeline()
-
-def speaking(t, who):
-    for l in LINES:
-        if l["who"] == who:
-            for a, b, w in l["marks"]:
-                if l["start"] + a <= t <= l["start"] + b:
-                    return .25 + .75 * abs(S((t - l["start"] - a) / max(b - a, .05) * PI * max(1, len(w) // 3)))
-    return 0.0
+sys.path.insert(0, HERE)
+from timeline import LINES, SCENES, LENGTH, speaking, S, C, PI, clamp, ease, lerp, FPS, TOTAL
 
 # ---------------------------------------------------------------- blender basics
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -178,7 +145,7 @@ def strand(parent, pts, radius, m, c="chars", taper=True, res=10):
 # ---------------------------------------------------------------- Chloe
 def build_chloe():
     g = {}
-    skin = mat("f3c09a", .5, sss=.35); hair = mat("8a4a1f", .38, coat=.3); dress = mat("ff4f9e", .55)
+    skin = mat("ffbd9c", .5, sss=.3); hair = mat("8a4a1f", .38, coat=.3); dress = mat("ff4f9e", .55)
     dress2 = mat("8a55e8", .5); white = mat("fbfbff", .25, coat=.5); sole = mat("ff8ac0", .5)
     root = g["root"] = empty(name="chloe")
     for k in (-1, 1):
@@ -222,8 +189,8 @@ def build_chloe():
         ball(ir, (0, -.012, 0), (.047, .012, .056), mat("0c0a14", .08, coat=1))
         ball(ir, (.028, -.023, .034), (.024, .008, .026), mat("ffffff", .2, emit=3))
         ball(ir, (-.022, -.023, -.03), (.01, .006, .011), mat("ffffff", .2, emit=2))
-        g[f"lash{k}"] = strand(e, [(-.125 * k, -.02, .06), (-.04 * k, -.07, .132), (.07 * k, -.06, .125), (.145 * k, -.01, .08)],
-                               .016, mat("3a1c0c", .5))
+        g[f"lash{k}"] = strand(e, [(-.075 * k, -.045, .115), (0, -.068, .142), (.08 * k, -.055, .128), (.15 * k, -.005, .105)],
+                               .013, mat("3a1c0c", .5))
         g[f"shut{k}"] = strand(head, [(k * .185 - .11, -.452, .52), (k * .185, -.478, .485), (k * .185 + .11, -.452, .52)],
                                .016, mat("3a1c0c", .5), taper=False)
         g[f"brow{k}"] = empty(head, (k * .19, -.435, .71))
@@ -527,6 +494,8 @@ def build_sky():
     for k in (-1, 1):
         obj(meshes[0], None, (3 + k * 5.1, 8.6, 11.0), (1.25,) * 3, c="bow", m=cm)
         obj(meshes[1], None, (3 + k * 6.3, 8.9, 10.7), (.9,) * 3, c="bow", m=cm)
+    for i in range(26):                                   # a soft sea of cloud under the rainbow
+        obj(meshes[i % 4], None, (r.uniform(-28, 34), r.uniform(16, 44), r.uniform(4.5, 8.5)), (r.uniform(1.6, 2.6),) * 3, c="bow", m=cm)
     g["bow"] = bow
     return g
 
@@ -611,8 +580,8 @@ def pose_chloe(t, pos, yaw, walk=0.0, sit=0.0, arms=None, expr="smile", blink=No
         g[f"shut{k}"].hide_render = not closed
         g[f"shut{k}"].scale = (1, 1, 1)
         g[f"iris{k}"].location.x = -k * .008 + look * .035
-        g[f"brow{k}"].location.z = .71 + {"wow": .06, "sad": .01, "brave": -.01}.get(expr, .0)
-        g[f"brow{k}"].rotation_euler = (0, k * {"sad": -.35, "brave": .28}.get(expr, -.05), 0)
+        g[f"brow{k}"].location.z = .735 + {"wow": .06, "sad": .01, "brave": -.01}.get(expr, .0)
+        g[f"brow{k}"].rotation_euler = (0, k * {"sad": -.3, "brave": .2}.get(expr, .1), 0)
     talk = speaking(t, "C")
     open_ = max({"wow": 1.05, "giggle": .75 + .15 * S(t * 18), "joy": .8}.get(expr, 0), talk)
     g["mouth"].scale = (1 if expr != "wow" else .75, 1, max(open_, .001)) if open_ > .08 else (.001,) * 3
@@ -709,8 +678,8 @@ def sc_trail(t, u, p, d):
                head=(.22, 0, 0) if looking else (.12, 0, 0), arms={-1: (.1, .2), 1: (1.25, .15)} if looking else None)
     pose_pip(t, (60, 0, 0), LEFT)
     trail_stars(t, -5.0, 4.0)
-    if p < .35: camera((-7.4, -4.6, 3.4), (-4.4, 0, .5), 50, 1.8, t=t)
-    elif looking: camera((x + .8, -3.6, 1.5), (x, 0, 1.35), 70, 1.1, t=t)
+    if p < .35: camera((-7.6, -5.4, 3.4), (-4.9, 0, .7), 50, 1.8, t=t)
+    elif looking: camera((x + .9, -4.6, 1.6), (x, 0, 1.35), 70, 1.1, t=t)
     else: camera((x - 3.6, -3.8, 2.2), (x + 1.0, 0, 1.0), 50, 1.6, (x, 0, 1.2), t=t)
 
 def sc_deep(t, u, p, d):
@@ -727,7 +696,7 @@ def sc_peek(t, u, p, d):
     k = ease((p - .45) / .4)
     pose_pip(t, (lerp(8.6, 7.6, k), lerp(5.2, 3.4, k), 0), -.45, neck=.1, tilt=.3 * S(t * 2), head=-.05, walk=.4 if .45 < p < .85 else 0)
     stars(t, lambda i, r: ((6.6 + r.uniform(-1.2, 1.2), r.uniform(1.8, 3.6), r.uniform(.3, 2.6)), .02 + .05 * max(0, S(t * 5 + i))) if i < 26 else None)
-    if p < .45: camera((1.0 + p, -4.2, 1.7), (2.6, 0, 1.4), 72, 1.1, t=t)
+    if p < .45: camera((1.0 + p, -5.0, 1.7), (2.7, 0, 1.4), 56, 1.1, t=t)
     elif p < .72: camera((2.0, -3.4, 2.4), (7.6, 4.2, 1.8), 70, 1.0, t=t)
     else: camera((-.4, -4.8, 2.2), (5.0, 1.6, 1.4), 45, 1.6, (2.4, 0, 1.4), t=t)
 
@@ -744,7 +713,7 @@ def sc_arrive(t, u, p, d):
 def sc_see(t, u, p, d):
     pose_chloe(t, (2.4, 0, 0), .55, expr="wow" if p < .6 else "joy", look=.6, arms={-1: (1.3, -.1), 1: (1.3, -.1)}, head=(-.06, 0, 0))
     pose_pip(t, (4.6, .1, 0), -1.0, neck=0)
-    camera((3.0, -3.7 + .5 * p, 1.75), (2.4, 0, 1.62), 80, 1.0, t=t)
+    camera((3.0, -4.3 + .5 * p, 1.75), (2.4, 0, 1.62), 68, 1.0, t=t)
 
 def sc_greet(t, u, p, d):
     pose_chloe(t, (2.4, 0, 0), 1.05, expr="joy" if p > .5 else "smile", look=.5, head=(-.08, 0, 0))
@@ -752,23 +721,23 @@ def sc_greet(t, u, p, d):
     pose_pip(t, (4.5, .1, 0), -1.0, neck=.15 + .75 * bow, head=.1, tilt=.12 * ease((p - .5) / .3))
     stars(t)
     if p < .45: camera((1.4, -7.6, 2.3), (3.5, 0, 1.55), 55, 1.8, t=t)
-    else: camera((1.9 + .3 * p, -3.6, 2.15), (4.0, -.1, 2.25), 72, 1.1, t=t)
+    else: camera((1.9 + .3 * p, -3.6, 2.15), (4.0, -.1, 2.15), 62, 1.1, t=t)
 
 def sc_lick(t, u, p, d):
     lean = ease(p / .16)
     licking = .16 < p < .72
     stroke = .5 + .5 * S(t * 11)
-    pose_chloe(t, (2.75, 0, 0), .75, expr="giggle" if licking else "joy", head=(0, -.16 if licking else 0, 0),
+    pose_chloe(t, (2.7, -.12, 0), .42, expr="giggle" if licking else "joy", head=(0, -.16 if licking else 0, 0),
                arms={-1: (.9, .25), 1: (.9, .25)} if licking else {-1: (.3, .25), 1: (.3, .25)})
-    pose_pip(t, (4.5, .02, 0), -1.22, neck=lerp(.15, .98, lean), head=.16 + (.12 * stroke if licking else 0), shut=licking)
+    pose_pip(t, (5.02, .1, 0), -1.3, neck=lerp(.15, .9, lean), head=-.22 + (.12 * stroke if licking else 0), shut=licking)
     if licking:
         bpy.context.view_layer.update()
         tip = chloe["head"].matrix_world @ Vector((.33, -.37, .3 + .2 * stroke))
         start = pip["head"].matrix_world @ Vector((0, -.6, -.17))
         set_tongue(start, tip)
     stars(t, lambda i, r: ((3.2 + r.uniform(-.8, .8), r.uniform(-.6, .4), 1.6 + ((t * .8 + r.random()) % 1.4)), .05) if licking and i < 14 else None)
-    if p < .7: camera((2.0, -5.2, 2.05), (3.35, 0, 1.75), 68, 1.3, t=t)
-    else: camera((3.6, -3.4, 1.9), (2.75, 0, 1.8), 80, 1.1, t=t)
+    if p < .7: camera((1.5, -5.8, 2.05), (3.4, 0, 1.75), 66, 1.6, t=t)
+    else: camera((1.8, -4.8, 1.9), (3.1, 0, 1.8), 68, 1.4, (2.7, -.3, 1.8), t=t)
 
 def sc_sad(t, u, p, d):
     pose_chloe(t, (2.4, 0, 0), .8, expr="sad", look=.5, head=(.02 + .1 * ease(p), 0, 0))
@@ -777,7 +746,7 @@ def sc_sad(t, u, p, d):
     stars(t)
     if p < .28: camera((2.6, -6.4, 1.2), (4.2, 0, 2.3), 55, 1.8, t=t)
     elif p < .42: camera((0, -9, 1.6), (2, 8, 6.5), 35, 4, t=t)
-    else: camera((2.3, -3.8 + .4 * p, 2.0), (4.0, -.1, 2.05), 75, 1.1, t=t)
+    else: camera((2.3, -3.8 + .4 * p, 2.0), (4.0, -.1, 2.05), 60, 1.1, t=t)
 
 def sc_believe(t, u, p, d):
     pose_chloe(t, (2.55, 0, 0), .5 + .5 * ease(p), expr="brave", look=.3, arms={-1: (.2, .25), 1: (1.5, .5 + .2 * ease(p))}, head=(-.08, 0, 0))
@@ -817,17 +786,18 @@ def sc_float(t, u, p, d):
     else: camera((x - 4.6, -5.4, z + 1.4), (x, 0, z + 1.6), 55, 1.6, t=t)
 
 def sc_clouds(t, u, p, d):
-    x = lerp(-9, -5.2, p); z = 11.0 + .25 * S(t * 2.4)
-    ride(t, (x, 5.5, z), 1.15, fly=1, expr="wow" if p > .4 else "joy")
-    rainbow_trail(t, x, 5.5, z, 1, 0, 34)
+    x = lerp(-9, -5.2, p) if p < .5 else lerp(-3.6, -1.6, (p - .5) * 2); z = 11.0 + .25 * S(t * 2.4)
+    yy = 5.5 if p < .5 else 3.0
+    ride(t, (x, yy, z), 1.15, fly=1, expr="wow" if p > .4 else "joy")
+    rainbow_trail(t, x, yy, z, 1, 0, 34)
     if p < .5: camera((x - 1.0, -2.6, z + 1.9), (x + .4, 5.5, z + 1.5), 60, 1.6, t=t)
-    else: camera((-1.5, -13, 13.0), (-.2, 8, 13.4), 38, 3.5, t=t)
+    else: camera((-.5, -14, 13.0), (1.2, 8, 13.4), 36, 3.5, t=t)
 
 def sc_grey(t, u, p, d):
     z = 11.3 + .2 * S(t * 2.4)
     ride(t, (-5.0, 7.2, z), 1.2, fly=.75, expr="brave")
     stars(t)
-    if p < .7: camera((-2.3, 3.0, z + 1.9), (-4.9, 7.2, z + 1.75), 65, 1.2, t=t)
+    if p < .7: camera((-1.6, 1.4, z + 1.9), (-4.9, 7.2, z + 1.7), 55, 1.2, t=t)
     else: camera((-9.0, 5.4, z + 2.3), (1.0, 9.2, z + 2.1), 40, 3, (-5, 7.2, z + 1.6), t=t)
 
 def sc_leap(t, u, p, d):
@@ -847,13 +817,13 @@ def sc_leap(t, u, p, d):
             return ((lerp(-5.0, 11.2, kk) - .9, 8.5, lerp(11.3, 12, kk) + S(PI * kk) * 6 + .8 + .25 * S(i * 3 + t * 6)), .13 * (1 - q) + .02)
     stars(t, f)
     if .36 < p < .52: camera((x + 2.8, 2.6, z + .6), (x, 8.4, z + 1.5), 55, 1.4, t=t)
-    else: camera((3 + (x - 3) * .2, -13.5 + 1.5 * burst, 14.4), (3 + (x - 3) * .3, 8.6, 15.2), 36, 4.5, t=t)
+    else: camera((3 + (x - 3) * .35, -15.5 + 2 * burst, 14.4), (3 + (x - 3) * .62, 8.6, 15.2), 36, 4.5, t=t)
 
 def sc_cheer(t, u, p, d):
     z = 13.2 + .3 * S(t * 2.6)
     ride(t, (10.5, 6.0, z), .55, fly=1, cheer=1, expr="giggle" if p > .5 else "joy")
     stars(t, lambda i, r: ((10.5 + r.uniform(-3, 3), 6 + r.uniform(-1.5, 1.5), z + 3.5 - ((t * 1.2 + r.random() * 5) % 4.5)), .07) if i < 60 else None)
-    camera((11.4 - .8 * p, .2 + .5 * p, z + 2.3), (10.4, 6, z + 1.85), 62, 1.6, t=t)
+    camera((11.6 - .8 * p, -2.6 + .5 * p, z + 2.6), (10.4, 6, z + 1.85), 55, 1.6, t=t)
 
 def sc_home(t, u, p, d):
     if p < .42:
@@ -864,12 +834,12 @@ def sc_home(t, u, p, d):
         camera((-14.8, -9.5, 3.4), (lerp(-10, -12.4, k), 0, lerp(5, 1.8, k)), 42, 2.6, (x, 0, z + 1.5), t=t)
     elif p < .72:
         stroke = .5 + .5 * S(t * 11)
-        pose_chloe(t, (-14.15, 0, 0), .75, expr="giggle", head=(0, -.16, 0), arms={-1: (.9, .25), 1: (.9, .25)})
-        pose_pip(t, (-12.4, .02, 0), -1.22, neck=.98, head=.16 + .12 * stroke, shut=True)
+        pose_chloe(t, (-14.2, -.12, 0), .42, expr="giggle", head=(0, -.16, 0), arms={-1: (.9, .25), 1: (.9, .25)})
+        pose_pip(t, (-11.85, .1, 0), -1.3, neck=.9, head=-.22 + .12 * stroke, shut=True)
         bpy.context.view_layer.update()
         set_tongue(pip["head"].matrix_world @ Vector((0, -.6, -.17)), chloe["head"].matrix_world @ Vector((.33, -.37, .3 + .2 * stroke)))
         stars(t)
-        camera((-14.7, -5.0, 2.05), (-13.5, 0, 1.75), 68, 1.3, t=t)
+        camera((-15.4, -5.6, 2.05), (-13.5, 0, 1.75), 66, 1.6, t=t)
     else:
         k = ease((p - .72) / .28)
         x, z = -12.4 + 5 * k, k * 8
@@ -934,7 +904,7 @@ def setup(size=1.0, spp=24):
     r = SC.render
     r.resolution_x, r.resolution_y = int(1080 * size), int(1920 * size)
     r.use_persistent_data = True
-    r.image_settings.file_format = "PNG"
+    r.image_settings.file_format = "JPEG"; r.image_settings.quality = 95
     SC.view_settings.view_transform = "Standard"
     SC.view_settings.exposure = -.12
 
@@ -955,11 +925,11 @@ if __name__ == "__main__":
     frames = int(round(LENGTH * FPS))
     if args[0] == "stills":
         for a in args[1:]:
-            render(float(a), f"out/still_{float(a):05.1f}.png")
+            render(float(a), f"out/still_{float(a):05.1f}.jpg")
     elif args[0] == "info":
         print("length", LENGTH); [print(f"{n:8s} {s:6.2f} {d:5.2f}") for n, s, d in SCENES]
     else:
         n, i = int(args[1]), int(args[2])
         for f_ in range(frames):                      # interleaved, so every job gets a fair mix of shots
             if f_ % n == i:
-                render(f_ / FPS, f"out/f{f_:05d}.png")
+                render(f_ / FPS, f"out/f{f_:05d}.jpg")

@@ -10,3 +10,7 @@ berries/berries_bin
 berries.mp4
 stills.png
 blocky/render_bin
+
+# local renders
+out/
+chloe/mix.wav

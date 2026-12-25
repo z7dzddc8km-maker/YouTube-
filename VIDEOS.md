@@ -12,6 +12,7 @@ and apply them without asking the owner to repeat them.
 | Count the Berries | `scripts/grug-count-the-berries.md` | `berries/berries.py` | main (also `grug-berries`) |
 | Gossip | `scripts/grug-gossip.md` | `gossip.py`, `blocks.c` | `grug-gossip` |
 | Left on read | `scripts/grug-left-on-read.md` | `leftonread.py` | `grug-left-on-read` |
+| Chloe and the Rainbow Unicorn | `scripts/chloe-unicorn.md` | `chloe/` | `chloe-unicorn` |
 | Style test (saved look, not a post) | script inside the code | `test15.py`, `detail.py` | main (render on `grug-test-15s`) |
 
 To read a file on another branch: `git fetch origin <branch>`, then `git show FETCH_HEAD:<path>`.
