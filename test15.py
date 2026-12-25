@@ -9,6 +9,7 @@ S = math.sin
 
 f.mv["VOICE"] = "en-US-AndrewMultilingualNeural"
 f.mv["ENERGY"] = (15, 4, 10)
+f.tiger = detail.tiger                         # richer animal, used by every shot
 f.life = lambda o, t, outdoors: None          # detail.py places its own, clear of the characters
 
 def dress(fn, deco, shake_at=None, zoom=None):
@@ -46,7 +47,7 @@ phone = dress(phone_low, detail.bedroom)
 meet = dress(f.meet, detail.meadow)
 rustle = dress(f.rustle, detail.night, 1.4)
 face = dress(uhoh, detail.night)
-eyes = dress(f.tiger_close, detail.night, .5)
+eyes = dress(f.tiger_close, detail.night, .5, lambda p: ((.7, 1.75, 5.4), (0, 1.35, f.lerp(-1.6, .4, p))))
 run = dress(chase, detail.night, 0)
 tree = dress(tree_night, detail.night)
 f.WIDE = (eyes, run, tree)
