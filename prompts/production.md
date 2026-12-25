@@ -4,8 +4,8 @@ The team and their exact prompts are in `agents.md`: 4 researchers, 4 validators
 1. **Research** (4 in parallel).
 2. **Draft the script** with `story.md`. Every episode needs its own plot and ending.
 3. **Validate** (4 in parallel), then soften or cut what the sources do not support.
-4. **Animate** with the blocky assets in `blocky/` (the chosen style), one scene per story beat.
-   `film.py` is the older rounded look: do not copy its style.
+4. **Animate** in the style of `film.py` and `world.py`, one scene per story beat.
+   Do not use the sharp-cornered `blocky/` style.
 5. **Test pictures**: `python3 film.py stills --test`, and look at them.
 6. **Render**: Actions → Grug film → Run workflow.
 7. **Error hunt** (2 in parallel); fix and render again if needed.
@@ -31,4 +31,5 @@ The team and their exact prompts are in `agents.md`: 4 researchers, 4 validators
 - Clothes and hair must move with the body. Attach them to the body and head joints, never at a fixed spot
   (seen on Oona in the left-on-read video: she ran and her dress stayed behind).
 - No glowing orbs forming inside or passing into a character: keep fireflies, hair clips and effects clear of people.
+- Check the animation closely in every video (owner, 25 December 2026).
 - Error hunters check running and walking shots frame by frame for both.

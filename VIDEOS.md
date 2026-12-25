@@ -15,6 +15,6 @@ and apply them without asking the owner to repeat them.
 
 To read a file on another branch: `git fetch origin <branch>`, then `git show FETCH_HEAD:<path>`.
 Add a row here for every new video.
-"Left on read" was rendered in the older rounded look. The owner asked for no changes to it.
+"Left on read" is the style the owner wants. The video itself needs no changes.
 
-Assets: `docs/brand/` (banner, profile), `assets/voices/` (voice samples), `blocky/` (characters, places).
+Assets: `docs/brand/` (banner, profile), `assets/voices/` (voice samples), `world.py` and `film.py` (characters, places).

@@ -16,7 +16,7 @@ Global audience, with a focus on American viewers.
 - Every video gets 4 researchers, 4 validators and 2 error hunters (`prompts/agents.md`). If they were not all run, say so.
 
 **Picture and sound**
-- Use the sharp blocky style in `blocky/` (see Look). Roblox is a reference for character shapes only.
+- Use the rounded-edge blocky style of "Left on read" (see Look). Roblox is a reference for character shapes only.
 - Very lively and animated, with more locations for depth.
 - Natural voice, never robotic. Original music.
 - Mouths move only for a character's own words.
@@ -38,28 +38,19 @@ Heads-up: DreamWorks' *The Croods* also has a caveman called Grug, so the channe
 **Dave** is the modern-day bloke (`GUY` in `film.py`: blue shirt, dark hair). Grug does the ancient version,
 Dave does the modern one, and they make the same mistake.
 
-## Look (keep this style: chosen by the owner, 25 December 2026)
-- **Sharp blocky 3D** (not rounded): the shapes, textures and animation of "Count the Berries"
-- **The original sunset colours**: salmon-to-orange sky, big yellow sun, warm greens and browns, fireflies
-- **The original big round eyes** with a white glint, and a smile
+## Look (keep this style: chosen by the owner, 25 December 2026, after "Left on read")
+- **Blocky 3D with rounded edges**, as in "Left on read": `world.py`, `film.py`, `render.c`
+  (`leftonread.py` on branch `grug-left-on-read` is the worked example)
+- The owner no longer wants the sharp-cornered style in `blocky/`
 - Vertical 1080x1920, 24 fps, soft glow, one-word captions in Poppins Bold, three quarters down
 - Voice: en-US-AndrewNeural, lively rather than monotone
 - Grug: skin #c8865a, hair and beard #3a2416, fur #e39a35, spots #5a3418. Dave: blue shirt, no beard
 - The fish (or any surprise) stays hidden until the reveal
 - Mouths move only for words a character says, never for the narrator
+- Check the animation closely before delivering: movement, clothes, effects
 
-### Blocky assets (`blocky/`)
-| File | What is in it |
-|---|---|
-| `kit.py` | Grug and Dave, mammoth, fish, club, berries, basket, valley, cave, props |
-| `places.py` | city, office, shop, kitchen, beach, desert, snow, park |
-| `story.py` | turns story lines into shots; also street, bedroom, doors, forest, night |
-| `render.c` | the block renderer |
-
-Story tags: a place (`valley cave night forest street city office shop kitchen bedroom beach desert snow park doors`),
-a shot (`wide mid close`), a mood (`happy scared angry`), an action (`talk walk run wave point think jump`), `mammoth`.
-The video maker (`make_video.py`) uses these. `film.py`, `newyear.py` and the channel art still use the older
-rounded look in `world.py`.
+The quick **Make video** tool (`make_video.py`) still renders with `blocky/`, so do not use it for a
+channel video until it is switched over.
 
 ## Assets
 | Asset | File |
@@ -69,7 +60,7 @@ rounded look in `world.py`.
 | Caveman (source) | `world.py` |
 | Cave and campfire (source) | `brand/brand.py` |
 | Voice samples | `assets/voices/` |
-| Blocky characters, props and places | `blocky/` |
+| Characters and places | `world.py`, `film.py` |
 
 ## Commands
 - Rebuild channel art: `python3 brand/brand.py` (needs gcc, numpy, opencv, pillow)
