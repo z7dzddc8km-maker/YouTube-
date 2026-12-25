@@ -1,0 +1,24 @@
+name: Read video
+run-name: "Read video ${{ inputs.link }}"
+on:
+  workflow_dispatch:
+    inputs:
+      link:
+        description: "YouTube link"
+        required: true
+permissions:
+  contents: read
+jobs:
+  transcript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install "youtube-transcript-api>=1.2,<2"
+      - env:
+          LINK: ${{ inputs.link }}
+        run: python3 tools/transcript.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transcript
+          path: transcript.txt
+          retention-days: 1
