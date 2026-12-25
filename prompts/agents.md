@@ -36,3 +36,11 @@ They only look for faults; they do not praise or redesign.
    posting text that the script does not support. Listen if you can; if you cannot, say so."
 
 Fix what they find, then run only the check that failed again.
+
+## Roles for learning from reference videos (agreed 25 December 2026)
+1. **Scout**: finds popular topics and music (from published text; it cannot watch videos).
+2. **Story analyst**: reads transcripts the owner provides (story, hooks, pacing).
+3. **Visual analyst**: studies frames from screen recordings the owner sends (art style, animation).
+4. **Writer**: turns their notes into scripts.
+5. **Builder**: makes the assets.
+6. **Fact checker**: checks scripts and assets before they are saved to the project.
