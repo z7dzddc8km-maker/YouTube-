@@ -28,6 +28,13 @@ Global audience, with a focus on American viewers.
 - Run the six-role team before delivering, and watch the finished video. Do not call it good from small test pictures.
 - Show the owner full-size test frames of the new look before the full render.
 
+**Fuller world and detailed animals** (owner saved this look, 25 December 2026; test on branch `grug-test-15s`)
+- Use `detail.py` in every new video: `night`, `meadow` and `bedroom` dress the sets (caves, campfire smoke, grass, rocks,
+  flowers, clouds, birds, owl, bats, sleeping cat). Set `film.tiger = detail.tiger` and use `detail.mammoth`.
+- Animals need real detail (fur, stripes, fangs, whiskers, claws, proper faces). The people stay as they are.
+- More life and energy: many short shots, camera shake on hits, a sound bed (crickets, growl, heartbeat, thumps).
+  `test15.py` is the worked example. Voice the owner liked: `en-US-AndrewMultilingualNeural`.
+
 **Delivery**
 - Posted as YouTube Shorts and TikTok. Give a posting pack with every video: title, description, hashtags,
   pinned comment and a short TikTok caption. Every caption is under 100 characters.
