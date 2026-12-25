@@ -66,8 +66,3 @@ Hook, the modern habit, the ancient reason for it, back to today, twist.
 ## Next improvements (suggestions)
 - Add a cave set to the videos
 - Long videos: the video maker currently stops at 60 lines, so 18-minute scripts need more work
-
-## Learning from YouTube videos
-- Get a transcript: web page `docs/watch.html`, or **Actions → Read video → Run workflow**.
-- The transcript is kept as a run download for 1 day. This project is public, so never commit other people's transcripts.
-- Save what was learned in our own words in `research/videos/`, with the video link.
