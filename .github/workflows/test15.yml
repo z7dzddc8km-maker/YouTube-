@@ -2,7 +2,7 @@ name: Style test
 on:
   push:
     branches: [grug-test-15s]
-    paths: [test15.py, .github/workflows/test15.yml]
+    paths: [test15.py, detail.py, .github/workflows/test15.yml]
 permissions:
   contents: write
 jobs:
